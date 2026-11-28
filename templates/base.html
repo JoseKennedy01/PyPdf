@@ -8,11 +8,37 @@
     <link rel="stylesheet" href="{% static 'css/principal.css' %}">
     {% block estilos %}{% endblock %}
 </head>
-<body>
-    {# As páginas filhas inserem seu conteúdo neste ponto. #}
-    <main id="conteudo-principal">
+<body id="topo">
+    <a class="atalho-conteudo" href="#conteudo-principal">Ir para o conteúdo principal</a>
+
+    <header class="cabecalho">
+        <div class="container cabecalho__interno">
+            <a class="marca" href="#topo" aria-label="PyPdf, início da página">
+                <span class="marca__simbolo" aria-hidden="true">PDF</span>
+                <span class="marca__nome">PyPdf</span>
+            </a>
+
+            <nav class="navegacao" aria-label="Navegação principal">
+                {% block navegacao %}
+                    <a href="#topo">Início</a>
+                    <a href="#conteudo-principal">Conteúdo</a>
+                {% endblock %}
+            </nav>
+        </div>
+    </header>
+
+    {# As páginas filhas inserem o conteúdo principal neste ponto. #}
+    <main class="container conteudo-principal" id="conteudo-principal" tabindex="-1">
         {% block conteudo %}{% endblock %}
     </main>
+
+    <footer class="rodape">
+        <div class="container rodape__interno">
+            <p class="rodape__marca">PyPdf</p>
+            <p>Projeto de conversão de documentos.</p>
+        </div>
+    </footer>
+
     {% block scripts %}{% endblock %}
 </body>
 </html>

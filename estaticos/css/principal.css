@@ -1,18 +1,182 @@
-/* Estilos globais compartilhados pelos templates do PyPdf. */
+/* Tokens visuais compartilhados por todas as páginas. */
+:root {
+    color-scheme: light;
+    --cor-fundo: #f4f7fb;
+    --cor-superficie: #ffffff;
+    --cor-texto: #172436;
+    --cor-texto-secundario: #526174;
+    --cor-borda: #d9e2ec;
+    --cor-primaria: #0b625c;
+    --cor-primaria-hover: #084d49;
+    --cor-foco: #a34d00;
+    --largura-conteudo: 60rem;
+    --raio-borda: 0.75rem;
+}
+
 *,
 *::before,
 *::after {
     box-sizing: border-box;
 }
 
+html {
+    background: var(--cor-fundo);
+}
+
 body {
     margin: 0;
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     line-height: 1.5;
+    color: var(--cor-texto);
+    background: var(--cor-fundo);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
 }
 
-main {
-    max-width: 960px;
-    margin: 0 auto;
-    padding: 1rem;
+a {
+    color: var(--cor-primaria);
+    text-underline-offset: 0.2em;
+}
+
+a:hover {
+    color: var(--cor-primaria-hover);
+}
+
+a:focus-visible {
+    outline: 3px solid var(--cor-foco);
+    outline-offset: 3px;
+    border-radius: 0.2rem;
+}
+
+.container {
+    width: min(100% - 2rem, var(--largura-conteudo));
+    margin-inline: auto;
+}
+
+.atalho-conteudo {
+    position: absolute;
+    z-index: 1;
+    inset-block-start: 0.75rem;
+    inset-inline-start: 0.75rem;
+    padding: 0.65rem 0.9rem;
+    color: #ffffff;
+    background: var(--cor-primaria-hover);
+    border-radius: 0.4rem;
+    transform: translateY(-160%);
+}
+
+.atalho-conteudo:focus {
+    transform: translateY(0);
+}
+
+.cabecalho {
+    background: var(--cor-superficie);
+    border-bottom: 1px solid var(--cor-borda);
+}
+
+.cabecalho__interno {
+    min-height: 4.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0.75rem;
+    padding-block: 0.9rem;
+}
+
+.marca {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    color: var(--cor-texto);
+    text-decoration: none;
+}
+
+.marca:hover {
+    color: var(--cor-texto);
+}
+
+.marca__simbolo {
+    display: inline-grid;
+    min-width: 2.5rem;
+    min-height: 2.5rem;
+    place-items: center;
+    color: #ffffff;
+    background: var(--cor-primaria-hover);
+    border-radius: var(--raio-borda);
+    font-size: 0.72rem;
+    font-weight: 750;
+    letter-spacing: 0.04em;
+}
+
+.marca__nome {
+    font-size: 1.25rem;
+    font-weight: 750;
+    letter-spacing: -0.03em;
+}
+
+.navegacao {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1rem;
+}
+
+.navegacao a {
+    padding-block: 0.35rem;
+    color: var(--cor-texto-secundario);
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.navegacao a:hover {
+    color: var(--cor-primaria-hover);
+    text-decoration: underline;
+}
+
+.conteudo-principal {
+    flex: 1;
+    padding-block: 2rem 3rem;
+}
+
+.rodape {
+    color: var(--cor-texto-secundario);
+    background: var(--cor-superficie);
+    border-top: 1px solid var(--cor-borda);
+}
+
+.rodape__interno {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding-block: 1.25rem;
+    font-size: 0.9rem;
+}
+
+.rodape__interno p {
+    margin: 0;
+}
+
+.rodape__marca {
+    color: var(--cor-texto);
+    font-weight: 700;
+}
+
+@media (min-width: 42rem) {
+    .cabecalho__interno {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .conteudo-principal {
+        padding-block: 3rem 4rem;
+    }
+
+    .rodape__interno {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+    }
 }
