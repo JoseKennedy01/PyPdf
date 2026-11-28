@@ -1,0 +1,18 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block titulo %}PyPdf{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/principal.css' %}">
+    {% block estilos %}{% endblock %}
+</head>
+<body>
+    {# As páginas filhas inserem seu conteúdo neste ponto. #}
+    <main id="conteudo-principal">
+        {% block conteudo %}{% endblock %}
+    </main>
+    {% block scripts %}{% endblock %}
+</body>
+</html>
