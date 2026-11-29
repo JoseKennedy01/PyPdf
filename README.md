@@ -1,16 +1,16 @@
 # PyPdf
 
-Aplicação web planejada para conversão de documentos com Python e Django.
+Aplicação web de conversão de documentos com Python e Django.
 
-> **Status:** planejamento e documentação. Cadastro, login e conversões ainda não foram implementados.
+> **Status:** base inicial do Back-end implementada na branch `feature/base-backend`. As telas do Front-end ainda serão desenvolvidas pelo Thiago na branch `feature/base-frontend`.
 
 ## MVP aprovado
 
-- Cadastro e login com e-mail e senha.
+- Cadastro com nome, e-mail único e senha; login por e-mail e senha.
 - PDF para PNG: uma imagem por página; ZIP quando houver várias.
 - PNG para PDF.
-- Limite de 15 MB por arquivo.
-- PDFs protegidos por senha serão recusados inicialmente.
+- Limite de 15 MB por arquivo e 15 páginas por PDF.
+- PDFs protegidos por senha são recusados.
 
 ## Escopo futuro
 
@@ -19,18 +19,18 @@ Aplicação web planejada para conversão de documentos com Python e Django.
 - OCR para PDFs digitalizados.
 - Bloqueio e desbloqueio de PDF com senha.
 
-PDF para Word será de melhor esforço, sem promessa de fidelidade exata. As tecnologias seguem como recomendações sujeitas à revisão da equipe.
+PDF para Word será de melhor esforço, sem promessa de fidelidade exata.
 
 ## Tecnologias planejadas
 
-- Python e Django no servidor.
+- Python 3.14 e Django 6.1 no servidor.
 - HTML, CSS e JavaScript na interface.
 - Git e GitHub Desktop.
-- pypdfium2 como candidata para PDF → PNG.
-- Pillow como candidata para PNG → PDF.
+- pypdfium2 para PDF → PNG.
+- Pillow para PNG → PDF.
 - Outras conversões e OCR serão avaliados conforme [decisões técnicas](docs/04_decisoes_tecnicas.md).
 
-As ferramentas ainda não foram instaladas ou testadas. O repositório usa MIT; licenças de dependências e binários serão verificadas antes da adoção.
+O repositório usa MIT. As dependências estão fixadas em `requirements.txt`; os avisos de licença de pypdfium2 e dos binários incluídos deverão ser preservados na distribuição.
 
 ## Documentação
 
@@ -45,6 +45,7 @@ As ferramentas ainda não foram instaladas ou testadas. O repositório usa MIT; 
 - [Estratégia de testes](docs/09_testes.md)
 - [Execução local](docs/10_execucao.md)
 - [Dados e arquivos](docs/11_dados_e_arquivos.md)
+- [Contrato de integração com o Front-end](docs/12_contrato_frontend.md)
 
 ## Colaboração
 
@@ -52,8 +53,18 @@ Kennedy conduz o projeto com participação no front-end e back-end. Thiago part
 
 ## Segurança
 
-Uploads são entrada não confiável. Validação, limites de processamento, isolamento, download autenticado e exclusão temporária serão definidos antes do lançamento. Não envie credenciais, .env, documentos privados ou resultados ao repositório público.
+Uploads são entrada não confiável. O Back-end confere extensão, assinatura/formato e tamanho, bloqueia PDFs protegidos, limita PDFs a 15 páginas e renderiza em área temporária de memória/disco para download. Isso ainda precisa de revisão antes de uma implantação pública. Não envie credenciais, `.env`, documentos privados ou resultados ao repositório público.
 
 ## Execução
 
-A aplicação ainda não é executável. As instruções serão adicionadas após a criação do scaffold e a definição das dependências.
+No PowerShell, a partir da pasta do repositório:
+
+```powershell
+py -3.14 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe manage.py migrate
+.\.venv\Scripts\python.exe manage.py test contas conversoes
+.\.venv\Scripts\python.exe manage.py runserver
+```
+
+As páginas HTML e os estilos dependem do PR do Front-end do Thiago. O banco de desenvolvimento é SQLite (`db.sqlite3`), ignorado pelo Git.

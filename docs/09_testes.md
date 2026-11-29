@@ -2,7 +2,7 @@
 
 ## Ferramentas
 
-Recomenda-se começar com o executor de testes incluído no Django e Django TestCase, evitando dependência extra. Avaliar pytest/pytest-django se a equipe encontrar benefício. Ruff pode ser usado como ferramenta de desenvolvimento para lint e formatação; tem licença MIT.
+O projeto começou com o executor incluído no Django e `django.test.TestCase`, sem dependência adicional. Avaliar pytest/pytest-django se a equipe encontrar benefício. Ruff pode ser usado como ferramenta de desenvolvimento para lint e formatação; tem licença MIT.
 
 Django documenta seu framework e integração com outros executores: [testes Django](https://docs.djangoproject.com/en/6.1/topics/testing/). [Licença Ruff](https://github.com/astral-sh/ruff/blob/main/LICENSE).
 
@@ -25,8 +25,8 @@ Medir tempo e memória para combinações representativas de páginas e resoluç
 
 ## Organização futura
 
-Usar pastas de testes por aplicação ou uma pasta central, a decidir no scaffold. Arquivos com prefixo test_ para descoberta automática. Gerar fixtures por código; não armazenar documentos privados ou reais no Git.
+Os testes iniciais ficam em `contas/tests.py` e `conversoes/tests.py`. Arquivos de amostra são gerados por código; documentos privados ou reais não são armazenados no Git.
 
 ## Estado
 
-Ainda não há código, testes de funcionalidade ou resultados medidos. Esta é a estratégia futura; nenhum teste foi criado ou executado.
+Estado em 28/11/2026: 10 testes automatizados cobrem criação de usuário e hash de senha, e-mail único sem diferenciar maiúsculas, cadastro/login/logout, validação da extensão, PNG → PDF, PDF de uma página → PNG, PDF multipágina → ZIP e recusa acima de 15 páginas. `manage.py check` também passa. Ainda faltam amostras protegidas por senha, limite real de 15 MB, arquivos corrompidos, CSRF com verificação habilitada, autorização e medições de desempenho. Os resultados locais não são benchmark de produção.

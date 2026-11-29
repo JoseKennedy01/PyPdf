@@ -25,7 +25,7 @@ Arquivos do projeto podem usar português. Nomes estruturais padrão como manage
 
 ## Usuário por e-mail
 
-Recomendação para o primeiro dia de código: usuário customizado Django baseado em AbstractUser, com e-mail único, configurado em AUTH_USER_MODEL antes da primeira migração. Cadastro inicial terá apenas e-mail e senha; confirmação e recuperação ficam para decisão futura.
+Implementado: usuário customizado Django baseado em AbstractUser, com nome e e-mail único, configurado em `AUTH_USER_MODEL` antes da primeira migração. Login utiliza e-mail e senha; confirmação e recuperação ficam fora do MVP.
 
 Referências: [autenticação Django](https://docs.djangoproject.com/en/6.1/topics/auth/) e [customização de usuários](https://docs.djangoproject.com/en/6.1/topics/auth/customizing/).
 
