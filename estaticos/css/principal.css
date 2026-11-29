@@ -140,6 +140,31 @@ a:focus-visible {
     padding-block: 2rem 3rem;
 }
 
+.mensagens {
+    padding-block-start: 1rem;
+}
+
+.mensagem {
+    margin: 0;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-borda);
+    background: var(--cor-superficie);
+}
+
+.mensagem--success {
+    color: #14532d;
+    border-color: #86c69b;
+    background: #effaf2;
+}
+
+.mensagem--error,
+.mensagem--warning {
+    color: #7f1d1d;
+    border-color: #e6a3a3;
+    background: #fff3f3;
+}
+
 .rodape {
     color: var(--cor-texto-secundario);
     background: var(--cor-superficie);

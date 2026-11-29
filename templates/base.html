@@ -27,6 +27,15 @@
         </div>
     </header>
 
+    {# Exibe avisos publicados pelo sistema de mensagens do Django. #}
+    {% if messages %}
+        <div class="container mensagens" role="status" aria-live="polite">
+            {% for message in messages %}
+                <p class="mensagem mensagem--{{ message.tags }}">{{ message }}</p>
+            {% endfor %}
+        </div>
+    {% endif %}
+
     {# As páginas filhas inserem o conteúdo principal neste ponto. #}
     <main class="container conteudo-principal" id="conteudo-principal" tabindex="-1">
         {% block conteudo %}{% endblock %}
