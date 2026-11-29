@@ -1,0 +1,10 @@
+from django.urls import path
+
+from . import views
+
+app_name = 'conversoes'
+
+urlpatterns = [
+    path('', views.pagina_inicial, name='pagina_inicial'),
+    path('conversor/', views.conversor, name='conversor'),
+]
