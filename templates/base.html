@@ -20,8 +20,17 @@
 
             <nav class="navegacao" aria-label="Navegação principal">
                 {% block navegacao %}
-                    <a href="#topo">Início</a>
-                    <a href="#conteudo-principal">Conteúdo</a>
+                    <a href="{% url 'conversoes:pagina_inicial' %}">Início</a>
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'conversoes:conversor' %}">Conversor</a>
+                        <form class="navegacao__formulario" method="post" action="{% url 'contas:sair' %}">
+                            {% csrf_token %}
+                            <button type="submit">Sair</button>
+                        </form>
+                    {% else %}
+                        <a href="{% url 'contas:entrar' %}">Entrar</a>
+                        <a href="{% url 'contas:cadastro' %}">Criar conta</a>
+                    {% endif %}
                 {% endblock %}
             </nav>
         </div>

@@ -135,6 +135,134 @@ a:focus-visible {
     text-decoration: underline;
 }
 
+.navegacao__formulario {
+    display: flex;
+    margin: 0;
+}
+
+.navegacao__formulario button {
+    padding: 0.35rem 0;
+    color: var(--cor-texto-secundario);
+    background: transparent;
+    border: 0;
+    font: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.navegacao__formulario button:hover {
+    color: var(--cor-primaria-hover);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+
+.navegacao__formulario button:focus-visible {
+    outline: 3px solid var(--cor-foco);
+    outline-offset: 3px;
+    border-radius: 0.2rem;
+}
+
+.inicio {
+    width: min(100%, 52rem);
+    margin-inline: auto;
+}
+
+.inicio__apresentacao {
+    padding: clamp(1.25rem, 5vw, 3rem);
+    background: var(--cor-superficie);
+    border: 1px solid var(--cor-borda);
+    border-radius: 1rem;
+    box-shadow: 0 1rem 2.5rem rgb(23 36 54 / 5%);
+}
+
+.inicio__etiqueta {
+    margin: 0 0 0.5rem;
+    color: var(--cor-primaria);
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.inicio h1 {
+    max-width: 16ch;
+    margin: 0;
+    font-size: clamp(2rem, 8vw, 3.5rem);
+    line-height: 1.1;
+}
+
+.inicio__descricao {
+    max-width: 42rem;
+    margin: 1rem 0 0;
+    color: var(--cor-texto-secundario);
+    font-size: 1.05rem;
+}
+
+.inicio__acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-block-start: 1.5rem;
+}
+
+.inicio__botao {
+    display: inline-flex;
+    min-height: 3rem;
+    align-items: center;
+    justify-content: center;
+    padding: 0.7rem 1rem;
+    border: 1px solid var(--cor-primaria-hover);
+    border-radius: 0.5rem;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+}
+
+.inicio__botao--principal {
+    color: #ffffff;
+    background: var(--cor-primaria-hover);
+}
+
+.inicio__botao--principal:hover {
+    color: #ffffff;
+    background: #063d39;
+}
+
+.inicio__botao--secundario {
+    color: var(--cor-primaria-hover);
+    background: var(--cor-superficie);
+}
+
+.inicio__botao:focus-visible {
+    outline: 3px solid var(--cor-foco);
+    outline-offset: 3px;
+}
+
+.inicio__recursos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 1rem;
+    margin-block-start: 1rem;
+}
+
+.inicio__recurso {
+    padding: 1.25rem;
+    background: var(--cor-superficie);
+    border: 1px solid var(--cor-borda);
+    border-radius: 0.75rem;
+}
+
+.inicio__recurso h2 {
+    margin: 0;
+    font-size: 1.05rem;
+}
+
+.inicio__recurso p {
+    margin: 0.5rem 0 0;
+    color: var(--cor-texto-secundario);
+}
+
 .conteudo-principal {
     flex: 1;
     padding-block: 2rem 3rem;

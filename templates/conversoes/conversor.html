@@ -6,6 +6,10 @@
 {% block navegacao %}
     <a href="{% url 'conversoes:pagina_inicial' %}">Início</a>
     <a href="{% url 'conversoes:conversor' %}" aria-current="page">Conversor</a>
+    <form class="navegacao__formulario" method="post" action="{% url 'contas:sair' %}">
+        {% csrf_token %}
+        <button type="submit">Sair</button>
+    </form>
 {% endblock %}
 
 {% block estilos %}
