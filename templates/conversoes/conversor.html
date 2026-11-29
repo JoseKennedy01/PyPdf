@@ -77,6 +77,7 @@
                 <p class="resumo-arquivo" id="resumo-arquivo" aria-live="polite">
                     Nenhum arquivo escolhido.
                 </p>
+                <p class="erro-campo-conversor" id="erro-validacao-navegador" role="alert" hidden></p>
                 {% if formulario.arquivo.errors %}
                     <div class="erro-campo-conversor" id="erro-arquivo">
                         {{ formulario.arquivo.errors }}
