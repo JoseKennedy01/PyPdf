@@ -2,7 +2,7 @@
 
 ## Objetivo e situação
 
-Esta é uma arquitetura recomendada para o MVP; não há implementação ainda. A proposta deve ser revisada por Kennedy e Thiago.
+Esta arquitetura foi aprovada por Kennedy e Thiago e orienta o primeiro Back-end do MVP. A interface de Thiago será integrada por Pull Request separado.
 
 ## Recomendação
 
@@ -30,10 +30,10 @@ A lógica de processamento deve ficar em serviços separados das views. Assim, u
 2. O navegador pode verificar extensão e tamanho para orientar o usuário, mas isso não é uma proteção de segurança.
 3. Django verifica sessão, CSRF e limite de upload.
 4. Validador verifica assinatura real e se o documento pode ser aberto.
-5. Serviço converte em diretório temporário com nome aleatório.
+5. Serviço converte usando arquivos temporários que não são servidos como mídia pública.
 6. Aplicação confirma formato e existência do resultado.
 7. Download é liberado apenas à conta proprietária da tarefa.
-8. Arquivos temporários são apagados segundo a política em 11_dados_e_arquivos.md.
+8. Saídas temporárias são fechadas ao concluir o download; política de limpeza e retenção para falhas e produção permanece pendente.
 
 ## Processamento
 
@@ -41,10 +41,10 @@ Para o MVP, recomenda-se processamento síncrono apenas com limites rigorosos de
 
 ## Login por e-mail
 
-Recomendação para o primeiro dia de código: modelo de usuário Django próprio baseado em AbstractUser, com e-mail único, configurado antes da primeira migração. A documentação alerta que trocar AUTH_USER_MODEL depois de criar tabelas pode exigir migração manual complexa.
+O modelo próprio `contas.Usuario`, baseado em AbstractUser, guarda nome e e-mail único e usa o e-mail para autenticação. Foi configurado antes da primeira migração.
 
 Referência: [personalização do usuário no Django](https://docs.djangoproject.com/en/6.1/topics/auth/customizing/).
 
 ## Limites
 
-Hospedagem, banco de produção, fila e provedor de e-mail seguem em aberto. O limite de 15 MB é por arquivo; limites de páginas, resolução e tempo dependem de medições. As bibliotecas citadas ainda não estão instaladas.
+Hospedagem, banco de produção, fila e provedor de e-mail seguem em aberto. O protótipo usa SQLite, limita cada arquivo a 15 MB, PDFs a 15 páginas, cada página a 25 milhões de pixels e renderiza a 150 DPI. Esses limites devem ser avaliados com amostras e recursos reais antes da implantação.

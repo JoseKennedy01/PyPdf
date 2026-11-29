@@ -10,7 +10,7 @@ Os requisitos descrevem funcionalidades planejadas. Eles não significam que ela
 
 A aplicação deverá permitir que uma pessoa crie uma conta antes de utilizar as conversões.
 
-No MVP, o cadastro solicitará apenas e-mail e senha. Regras detalhadas de validação, confirmação de e-mail e recuperação de senha poderão ser definidas em versões futuras.
+No MVP, o cadastro solicita nome, e-mail e senha. Login é por e-mail e senha. Confirmação de e-mail e recuperação de senha poderão ser definidas em versões futuras.
 
 ### RF-02 — Login
 
@@ -34,7 +34,7 @@ O suporte a várias imagens em uma única conversão e a ordenação dessas imag
 
 ### RF-06 — Aplicar limite de tamanho
 
-Cada arquivo enviado deverá respeitar o limite inicial de 15 MB. Arquivos maiores deverão ser recusados com uma mensagem clara.
+Cada arquivo enviado deverá respeitar o limite inicial de 15 MB. Arquivos maiores deverão ser recusados com uma mensagem clara. PDFs também estão limitados inicialmente a 15 páginas e páginas de até 25 milhões de pixels, renderizadas em 150 DPI.
 
 ### RF-07 — Recusar PDF protegido por senha
 
@@ -68,7 +68,7 @@ O back-end deverá validar arquivos enviados e aplicar medidas contra conteúdo 
 
 ### RNF-03 — Limite de recursos
 
-O sistema deverá aplicar o limite de 15 MB e, após avaliação técnica, definir limites adicionais de processamento, como páginas e tempo máximo.
+O sistema deverá aplicar no servidor o limite de 15 MB, o limite inicial de 15 páginas por PDF e a dimensão máxima de imagem estabelecida para o protótipo. Tempo, memória e concorrência de produção ainda exigem medição.
 
 ### RNF-04 — Clareza de uso
 
@@ -82,7 +82,7 @@ As bibliotecas escolhidas deverão funcionar com Python e Django no ambiente pla
 
 | Operação | Entrada | Saída |
 |---|---|---|
-| PDF para PNG | Um PDF válido, de até 15 MB e sem senha | Uma imagem PNG por página; ZIP quando houver várias páginas |
+| PDF para PNG | Um PDF válido, de até 15 MB, 15 páginas e sem senha | Uma imagem PNG por página; ZIP quando houver várias páginas |
 | PNG para PDF | Uma imagem PNG válida, de até 15 MB | Um PDF de uma página |
 
 ## 5. Situações que devem ser tratadas
@@ -102,9 +102,9 @@ As bibliotecas escolhidas deverão funcionar com Python e Django no ambiente pla
 
 ## 6. Critérios de aceitação
 
-O MVP poderá ser considerado funcional quando os testes futuros confirmarem que:
+O MVP será considerado funcional quando os testes confirmarem que:
 
-1. Uma pessoa pode se cadastrar com e-mail e senha e entrar na própria conta.
+1. Uma pessoa pode se cadastrar com nome, e-mail e senha e entrar na própria conta usando e-mail e senha.
 2. Uma pessoa sem login não consegue iniciar uma conversão.
 3. Um PDF válido dentro do limite produz uma imagem por página.
 4. Um PDF de várias páginas resulta em ZIP contendo todas as imagens geradas.
@@ -117,9 +117,9 @@ O MVP poderá ser considerado funcional quando os testes futuros confirmarem que
 
 ## 7. Relação com testes futuros
 
-Cada requisito funcional deverá ter testes que verifiquem seu caminho válido e seus casos de erro. Por exemplo, a conversão PDF para PNG deverá ser verificada com arquivos de uma e várias páginas, enquanto a validação deverá ser verificada com arquivos grandes, vazios, inválidos e protegidos.
+Cada requisito funcional deverá ter testes que verifiquem seu caminho válido e seus casos de erro. Os testes iniciais cobrem cadastro/login/logout, conversões básicas, ZIP multipágina e excesso do limite de páginas. Cobertura de arquivos grandes, vazios, inválidos e protegidos ainda está pendente.
 
-Os testes serão definidos e implementados quando houver código para testar. Este documento não afirma que os testes já existem ou foram executados.
+O estado atualizado dos testes está registrado em [estratégia de testes](09_testes.md).
 
 ## 8. Fora do MVP
 

@@ -10,7 +10,7 @@ A aplicação é destinada a pessoas que precisam converter documentos, como est
 
 O uso exigirá cadastro e login. Não haverá conversão anônima no MVP.
 
-No MVP, o cadastro exigirá apenas e-mail e senha. A confirmação de e-mail e a recuperação de senha ainda serão avaliadas para versões futuras.
+No MVP, o cadastro solicita nome, e-mail e senha. O login utiliza e-mail e senha. A confirmação de e-mail e a recuperação de senha ainda serão avaliadas para versões futuras.
 
 ## 3. Objetivos
 
@@ -49,18 +49,16 @@ PDF para Word será tratado como uma conversão de melhor esforço. Não será p
 
 - PDFs danificados, vazios, protegidos por senha ou incompatíveis poderão ser recusados.
 - A qualidade de conversão dependerá do arquivo de origem e das ferramentas selecionadas.
-- O limite de 15 MB não garante que todos os documentos dentro desse tamanho possam ser processados: limites adicionais de páginas, tempo e recursos serão definidos após a avaliação técnica e de segurança.
-- A política de retenção e exclusão dos arquivos ainda será definida.
+- O limite de 15 MB não garante que todos os documentos dentro desse tamanho possam ser processados: o protótipo também limita PDF a 15 páginas e cada página a 25 milhões de pixels, renderizada em 150 DPI.
+- A política de retenção de resultados em uma implantação pública ainda será definida.
 
 ## 7. Decisões ainda pendentes
 
-- Quais dados serão solicitados no cadastro.
 - Se haverá confirmação de e-mail e recuperação de senha no MVP.
 - Se a conversão de várias imagens PNG em um único PDF fará parte do MVP.
-- Por quanto tempo os arquivos convertidos ficarão disponíveis.
-- Quais limites de páginas e tempo serão aplicados.
-- Quais tecnologias de conversão serão escolhidas.
+- Por quanto tempo arquivos convertidos ficarão disponíveis em produção.
+- Limites de tempo, memória e concorrência para a hospedagem escolhida.
 
 ## 8. Estado do produto
 
-Este documento descreve o produto planejado. Cadastro, login, conversões e OCR ainda não foram implementados.
+O Back-end inicial implementa autenticação e as duas conversões do MVP. A interface HTML/CSS/JavaScript está sendo desenvolvida em uma branch separada. Word, Excel e OCR permanecem fora do MVP.

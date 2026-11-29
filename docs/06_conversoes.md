@@ -11,14 +11,14 @@ Aprovado:
 - ZIP quando a saída tiver várias imagens.
 - Recusa de PDFs protegidos por senha.
 
-Nada disso foi implementado ainda.
+As conversões estão implementadas no Back-end inicial. As telas do Front-end serão integradas em branch separada.
 
 ## Operações e tecnologias candidatas
 
 | Operação | Entrada e resultado | Tratamento | Recomendação de protótipo |
 |---|---|---|---|
-| PDF → PNG | PDF sem senha até 15 MB; uma imagem por página | PNG direto para uma página; ZIP para várias | pypdfium2 |
-| PNG → PDF | Um PNG até 15 MB; PDF de uma página | Preservar proporção e orientação | Pillow |
+| PDF → PNG | PDF sem senha até 15 MB e 15 páginas; uma imagem por página | PNG direto para uma página; ZIP para várias | pypdfium2, 150 DPI, máximo de 25 milhões de pixels por página |
+| PNG → PDF | Um PNG até 15 MB e 25 milhões de pixels; PDF de uma página | Pillow grava imagem RGB em PDF | Pillow |
 | PDF → DOCX (futuro) | PDF digitalizado ou com texto; DOCX editável | Layout e tabelas podem divergir; OCR à parte para scans | Comparar pdfplumber + python-docx com pdf2docx, revendo licença transitiva |
 | DOCX → PDF (futuro) | DOCX para PDF | Fontes e paginação podem divergir | LibreOffice isolado |
 | PDF → XLSX (futuro) | PDF com tabelas para planilha | Scans exigem OCR; conferir células | Camelot + openpyxl; pdfplumber alternativa |
@@ -36,7 +36,7 @@ Nada disso foi implementado ainda.
 
 ## Qualidade
 
-PDF → PNG é renderização, não extração de texto. DPI alto melhora definição, mas aumenta CPU, memória e saída. O padrão DPI e limite de páginas devem ser medidos antes de aprovação pública.
+PDF → PNG é renderização, não extração de texto. DPI alto melhora definição, mas aumenta CPU, memória e saída. O protótipo usa 150 DPI e 15 páginas; esses valores devem ser medidos com amostras e ajustados antes de aprovação pública.
 
 PDF → Word/Excel varia com o documento. PDFs digitais costumam ser mais fáceis de extrair que scans. Não prometer layout idêntico; validar com amostras e permitir revisão manual.
 

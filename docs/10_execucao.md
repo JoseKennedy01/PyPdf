@@ -1,24 +1,55 @@
 # Execução local — PyPdf
 
-## Estado atual
+## Requisitos
 
-O repositório ainda não possui scaffold Django, dependências instaláveis ou comando de execução. Este documento descreve o plano futuro e não contém comandos executáveis no estado atual.
+- Windows com Python 3.14 disponível pelo Python Launcher (`py`).
+- PowerShell aberto na pasta do repositório.
 
-## Preparação quando o código começar
+## Preparar o ambiente
 
-1. Escolher versão de Python compatível com Django.
-2. Confirmar uv, já citado como candidato no README, antes de criar pyproject.toml e lockfile.
-3. Criar estrutura Django em branch de implementação.
-4. Manter segredos em .env local, ignorado pelo Git.
-5. Criar .env.example somente com nomes e valores fictícios.
-6. Fixar dependências e manter lockfile se o gerenciador escolhido recomendar para aplicação.
+```powershell
+py -3.14 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
 
-## Instruções que serão adicionadas
+O ambiente virtual `.venv` é local e está ignorado pelo Git. `requirements.txt` fixa as versões instaladas e aprovadas de Django, pypdfium2 e Pillow.
 
-Após o scaffold, documentar comandos verificados em PowerShell para preparar ambiente, instalar dependências, aplicar migrações, criar usuário de desenvolvimento, executar testes, iniciar servidor local e rodar verificações de qualidade.
+## Banco de desenvolvimento
+
+```powershell
+.\.venv\Scripts\python.exe manage.py migrate
+```
+
+O projeto usa SQLite local no arquivo `db.sqlite3`, também ignorado pelo Git. Para criar uma conta administrativa:
+
+```powershell
+.\.venv\Scripts\python.exe manage.py createsuperuser
+```
+
+O Django solicitará e-mail, nome e senha. A administração fica em `/admin/`.
+
+## Executar e verificar
+
+```powershell
+.\.venv\Scripts\python.exe manage.py runserver
+.\.venv\Scripts\python.exe manage.py check
+.\.venv\Scripts\python.exe manage.py test contas conversoes
+```
+
+As telas de início, autenticação e conversor serão adicionadas no PR da branch `feature/base-frontend`. Até a integração desse trabalho, as rotas que renderizam templates ainda não terão suas páginas.
+
+## Limites iniciais do MVP
+
+- Tamanho máximo por arquivo: 15 MiB (15 × 1024 × 1024 bytes).
+- PDF → PNG: no máximo 15 páginas.
+- Renderização: 150 DPI, com máximo de 25 milhões de pixels por página.
+- PDF protegido por senha: rejeitado.
+- Arquivos de entrada não são guardados como mídia pública; o resultado é entregue como download temporário.
+
+Os limites de páginas e pixels são configurações de protótipo, não uma garantia de capacidade de produção. Devem ser reavaliados com medições e hospedagem definidas.
 
 ## Configuração segura
 
-Não reutilizar segredo local em produção; não versionar .env, tokens ou senhas; DEBUG fica ativo somente localmente; revisar ALLOWED_HOSTS, HTTPS e cookies antes da implantação.
+Não reutilizar segredo local em produção; não versionar `.env`, tokens ou senhas; `DEBUG` deve ficar ativo somente localmente; revisar `ALLOWED_HOSTS`, HTTPS e cookies antes da implantação.
 
 Referência: [checklist de implantação do Django](https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/).

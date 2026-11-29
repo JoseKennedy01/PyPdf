@@ -9,7 +9,7 @@ Nomes próprios do projeto serão em português quando possível, como estilos/p
 ## Páginas previstas
 
 - Início com operações do MVP.
-- Cadastro com e-mail e senha.
+- Cadastro com nome, e-mail e senha.
 - Login e logout.
 - Formulário PDF → PNG.
 - Formulário PNG → PDF.
@@ -18,7 +18,7 @@ Nomes próprios do projeto serão em português quando possível, como estilos/p
 
 ## Experiência de envio
 
-- Mostrar formatos aceitos e limite 15 MB perto do campo.
+- Mostrar formatos aceitos, limite 15 MB e limite de 15 páginas para PDF perto do campo.
 - Uma operação por envio no MVP.
 - Permitir trocar o arquivo antes de enviar.
 - Validações no navegador servem para conveniência; o servidor sempre valida.
@@ -32,10 +32,10 @@ Associar rótulos aos campos, suportar teclado, ligar erros aos campos e não us
 
 ## Diretórios
 
-- templates/: templates comuns.
-- aplicacoes/contas/templates/contas/: páginas da conta.
-- aplicacoes/conversoes/templates/conversoes/: páginas de conversão.
-- static/estilos/: CSS.
-- static/scripts/: JavaScript.
+- `templates/`: templates comuns.
+- `templates/contas/`: páginas de cadastro e login.
+- `templates/conversoes/`: páginas de conversão.
+- `estaticos/css/`: CSS.
+- `estaticos/js/`: JavaScript.
 
-A estrutura será confirmada durante o scaffold respeitando o carregamento de templates e arquivos estáticos pelo Django.
+Esta estrutura foi confirmada. Thiago criará e manterá os templates e arquivos estáticos em `feature/base-frontend`.

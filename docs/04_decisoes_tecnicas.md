@@ -2,7 +2,7 @@
 
 ## Situação
 
-Este documento registra recomendações e pesquisa; não significa que as bibliotecas foram aprovadas, instaladas ou integradas. A avaliação foi realizada em 27/11/2026. Rechecar licenças, versões e dependências quando fixarmos a instalação.
+Este documento registra as opções avaliadas. Kennedy e Thiago aprovaram Django, o modelo de usuário por nome/e-mail e as bibliotecas pypdfium2 e Pillow para o MVP. Elas foram instaladas e usadas no Back-end inicial em 28/11/2026. Rechecar versões e avisos de licença antes de distribuir.
 
 ## Critérios
 
@@ -47,9 +47,10 @@ Esta é uma triagem técnica, não uma análise jurídica. Verificar a licença 
 
 - PDF → PNG: avaliar pypdfium2.
 - PNG → PDF: avaliar Pillow.
-- Contas: autenticação Django; usuário com e-mail único definido antes da primeira migração.
+- Contas: autenticação Django; `contas.Usuario` contém nome e e-mail único, com login por e-mail, definido antes da primeira migração.
+- PDF → PNG: pypdfium2, configurado a 150 DPI e limitado a 15 páginas e 25 milhões de pixels por página no protótipo.
+- PNG → PDF: Pillow, com limite de 25 milhões de pixels na imagem.
 - Manter Word, Excel e OCR fora do MVP.
-- Não instalar bibliotecas até aprovação do plano e criação do ambiente.
 
 ## Fontes oficiais
 
