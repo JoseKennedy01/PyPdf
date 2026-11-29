@@ -1,0 +1,186 @@
+/* Layout e controles próprios da página de conversão. */
+.conversor {
+    width: min(100%, 48rem);
+    margin-inline: auto;
+}
+
+.conversor__cabecalho {
+    margin-block-end: 1.5rem;
+}
+
+.conversor__etiqueta {
+    margin: 0 0 0.4rem;
+    color: var(--cor-primaria);
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.conversor__cabecalho h1 {
+    margin: 0;
+    font-size: clamp(1.9rem, 7vw, 2.6rem);
+    line-height: 1.15;
+}
+
+.conversor__cabecalho > p:last-child {
+    margin: 0.7rem 0 0;
+    color: var(--cor-texto-secundario);
+}
+
+.formulario-conversor,
+.resultado-esperado {
+    padding: 1.25rem;
+    background: var(--cor-superficie);
+    border: 1px solid var(--cor-borda);
+    border-radius: 1rem;
+    box-shadow: 0 1rem 2.5rem rgb(23 36 54 / 5%);
+}
+
+.formulario-conversor {
+    display: grid;
+    gap: 1.15rem;
+}
+
+.campo-conversor {
+    display: grid;
+    gap: 0.45rem;
+}
+
+.campo-conversor label {
+    font-size: 0.95rem;
+    font-weight: 650;
+}
+
+.campo-conversor select,
+.entrada-arquivo {
+    width: 100%;
+    min-height: 2.9rem;
+    padding: 0.65rem 0.75rem;
+    color: var(--cor-texto);
+    background: #ffffff;
+    border: 1px solid #aab7c5;
+    border-radius: 0.45rem;
+    font: inherit;
+}
+
+.campo-conversor select:focus-visible,
+.entrada-arquivo:focus-visible {
+    border-color: var(--cor-primaria);
+    outline: 3px solid rgb(11 98 92 / 22%);
+    outline-offset: 1px;
+}
+
+.entrada-arquivo {
+    min-height: auto;
+    padding: 0.85rem;
+    border-style: dashed;
+}
+
+.entrada-arquivo::file-selector-button {
+    margin-inline-end: 0.8rem;
+    padding: 0.55rem 0.75rem;
+    color: var(--cor-primaria-hover);
+    background: #edf6f5;
+    border: 1px solid #a9cfcb;
+    border-radius: 0.35rem;
+    font: inherit;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.ajuda-conversor,
+.resumo-arquivo,
+.nota-validacao {
+    margin: 0;
+    color: var(--cor-texto-secundario);
+    font-size: 0.9rem;
+}
+
+.resumo-arquivo {
+    min-height: 1.4em;
+    overflow-wrap: anywhere;
+}
+
+.campo-conversor [aria-invalid="true"] {
+    border-color: #a12b2b;
+}
+
+.erro-conversor,
+.erro-campo-conversor {
+    color: #7f1d1d;
+    font-size: 0.9rem;
+}
+
+.erro-conversor {
+    margin-block-end: 1rem;
+    padding: 0.85rem 1rem;
+    background: #fff3f3;
+    border: 1px solid #e6a3a3;
+    border-radius: 0.6rem;
+}
+
+.erro-conversor p {
+    margin: 0;
+    font-weight: 700;
+}
+
+.erro-conversor ul,
+.erro-campo-conversor ul {
+    margin: 0.35rem 0 0;
+    padding-inline-start: 1.25rem;
+}
+
+.botao-conversor {
+    min-height: 3rem;
+    padding: 0.75rem 1rem;
+    color: #ffffff;
+    background: var(--cor-primaria-hover);
+    border: 0;
+    border-radius: 0.5rem;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.botao-conversor:hover {
+    background: #063d39;
+}
+
+.botao-conversor:focus-visible {
+    outline: 3px solid var(--cor-foco);
+    outline-offset: 3px;
+}
+
+.estado-processamento {
+    margin: 0;
+    color: var(--cor-primaria-hover);
+    font-weight: 650;
+}
+
+.resultado-esperado {
+    margin-block-start: 1rem;
+    box-shadow: none;
+}
+
+.resultado-esperado h2 {
+    margin: 0;
+    font-size: 1.05rem;
+}
+
+.resultado-esperado p {
+    margin: 0.5rem 0 0;
+    color: var(--cor-texto-secundario);
+}
+
+[hidden] {
+    display: none !important;
+}
+
+@media (max-width: 30rem) {
+    .formulario-conversor,
+    .resultado-esperado {
+        padding: 1rem;
+        border-radius: 0.75rem;
+    }
+}

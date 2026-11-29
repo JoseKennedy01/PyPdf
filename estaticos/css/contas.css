@@ -1,0 +1,142 @@
+/* Componentes compartilhados pelas páginas de autenticação. */
+.autenticacao {
+    width: min(100%, 30rem);
+    margin-inline: auto;
+    padding: 1.5rem;
+    background: var(--cor-superficie);
+    border: 1px solid var(--cor-borda);
+    border-radius: 1rem;
+    box-shadow: 0 1rem 2.5rem rgb(23 36 54 / 7%);
+}
+
+.autenticacao__cabecalho {
+    margin-block-end: 1.5rem;
+}
+
+.autenticacao__etiqueta {
+    margin: 0 0 0.4rem;
+    color: var(--cor-primaria);
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.autenticacao h1 {
+    margin: 0;
+    font-size: clamp(1.8rem, 7vw, 2.25rem);
+    line-height: 1.15;
+}
+
+.autenticacao__cabecalho > p:last-child {
+    margin: 0.7rem 0 0;
+    color: var(--cor-texto-secundario);
+}
+
+.formulario-conta {
+    display: grid;
+    gap: 1.15rem;
+}
+
+.campo-conta {
+    display: grid;
+    gap: 0.4rem;
+}
+
+.campo-conta label {
+    font-size: 0.95rem;
+    font-weight: 650;
+}
+
+.campo-conta input {
+    width: 100%;
+    min-height: 2.9rem;
+    padding: 0.65rem 0.75rem;
+    color: var(--cor-texto);
+    background: #ffffff;
+    border: 1px solid #aab7c5;
+    border-radius: 0.45rem;
+    font: inherit;
+}
+
+.campo-conta input:focus-visible {
+    border-color: var(--cor-primaria);
+    outline: 3px solid rgb(11 98 92 / 22%);
+    outline-offset: 1px;
+}
+
+.campo-conta input[aria-invalid="true"] {
+    border-color: #a12b2b;
+}
+
+.ajuda-campo {
+    color: var(--cor-texto-secundario);
+    font-size: 0.85rem;
+}
+
+.ajuda-campo ul {
+    margin: 0.25rem 0 0;
+    padding-inline-start: 1.25rem;
+}
+
+.erro-formulario,
+.erro-campo {
+    color: #7f1d1d;
+    font-size: 0.9rem;
+}
+
+.erro-formulario {
+    margin-block-end: 1.25rem;
+    padding: 0.85rem 1rem;
+    background: #fff3f3;
+    border: 1px solid #e6a3a3;
+    border-radius: 0.6rem;
+}
+
+.erro-formulario p {
+    margin: 0;
+    font-weight: 700;
+}
+
+.erro-formulario ul,
+.erro-campo ul {
+    margin: 0.35rem 0 0;
+    padding-inline-start: 1.25rem;
+}
+
+.botao-conta {
+    min-height: 2.9rem;
+    padding: 0.7rem 1rem;
+    color: #ffffff;
+    background: var(--cor-primaria-hover);
+    border: 0;
+    border-radius: 0.5rem;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.botao-conta:hover {
+    background: #063d39;
+}
+
+.botao-conta:focus-visible {
+    outline: 3px solid var(--cor-foco);
+    outline-offset: 3px;
+}
+
+.autenticacao__alternativa {
+    margin: 1.4rem 0 0;
+    color: var(--cor-texto-secundario);
+    text-align: center;
+}
+
+.autenticacao__alternativa a {
+    font-weight: 700;
+}
+
+@media (max-width: 26rem) {
+    .autenticacao {
+        padding: 1.1rem;
+    }
+}

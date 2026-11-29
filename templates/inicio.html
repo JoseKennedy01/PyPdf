@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block titulo %}PyPdf | Conversão de documentos{% endblock %}
+
+{% block navegacao %}
+    <a href="{% url 'conversoes:pagina_inicial' %}" aria-current="page">Início</a>
+    {% if user.is_authenticated %}
+        <a href="{% url 'conversoes:conversor' %}">Conversor</a>
+        <form class="navegacao__formulario" method="post" action="{% url 'contas:sair' %}">
+            {% csrf_token %}
+            <button type="submit">Sair</button>
+        </form>
+    {% else %}
+        <a href="{% url 'contas:entrar' %}">Entrar</a>
+        <a href="{% url 'contas:cadastro' %}">Criar conta</a>
+    {% endif %}
+{% endblock %}
+
+{% block conteudo %}
+    <section class="inicio" aria-labelledby="titulo-inicio">
+        <div class="inicio__apresentacao">
+            <p class="inicio__etiqueta">Conversão simples e direta</p>
+            <h1 id="titulo-inicio">Seus documentos, no formato certo.</h1>
+            <p class="inicio__descricao">
+                Converta arquivos PDF e PNG com uma interface simples. Seus arquivos são validados
+                antes do processamento.
+            </p>
+
+            <div class="inicio__acoes">
+                {% if user.is_authenticated %}
+                    <a class="inicio__botao inicio__botao--principal" href="{% url 'conversoes:conversor' %}">
+                        Abrir conversor
+                    </a>
+                {% else %}
+                    <a class="inicio__botao inicio__botao--principal" href="{% url 'contas:cadastro' %}">
+                        Criar conta
+                    </a>
+                    <a class="inicio__botao inicio__botao--secundario" href="{% url 'contas:entrar' %}">
+                        Entrar
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <section class="inicio__recursos" aria-label="Conversões disponíveis">
+            <article class="inicio__recurso">
+                <h2>PDF para PNG</h2>
+                <p>Gera uma imagem para cada página. Documentos com várias páginas são entregues em ZIP.</p>
+            </article>
+            <article class="inicio__recurso">
+                <h2>PNG para PDF</h2>
+                <p>Transforma uma imagem PNG válida em um documento PDF de uma página.</p>
+            </article>
+        </section>
+    </section>
+{% endblock %}

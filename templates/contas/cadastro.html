@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block titulo %}Criar conta | PyPdf{% endblock %}
+
+{% block estilos %}
+    <link rel="stylesheet" href="{% static 'css/contas.css' %}">
+{% endblock %}
+
+{% block conteudo %}
+    <section class="autenticacao" aria-labelledby="titulo-autenticacao">
+        <div class="autenticacao__cabecalho">
+            <p class="autenticacao__etiqueta">Sua conta PyPdf</p>
+            <h1 id="titulo-autenticacao">Criar conta</h1>
+            <p>Preencha seus dados para começar.</p>
+        </div>
+
+        {% if formulario.non_field_errors %}
+            <div class="erro-formulario" role="alert">
+                <p>Não foi possível criar sua conta.</p>
+                {{ formulario.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <form class="formulario-conta" method="post" action="{% url 'contas:cadastro' %}">
+            {% csrf_token %}
+
+            <div class="campo-conta">
+                <label for="{{ formulario.nome.id_for_label }}">Nome</label>
+                <input
+                    type="text"
+                    name="{{ formulario.nome.html_name }}"
+                    id="{{ formulario.nome.id_for_label }}"
+                    value="{{ formulario.nome.value|default_if_none:'' }}"
+                    autocomplete="name"
+                    maxlength="150"
+                    required
+                    {% if formulario.nome.errors %}aria-invalid="true" aria-describedby="erro-nome"{% endif %}
+                >
+                {% if formulario.nome.errors %}
+                    <div class="erro-campo" id="erro-nome">{{ formulario.nome.errors }}</div>
+                {% endif %}
+            </div>
+
+            <div class="campo-conta">
+                <label for="{{ formulario.email.id_for_label }}">E-mail</label>
+                <input
+                    type="email"
+                    name="{{ formulario.email.html_name }}"
+                    id="{{ formulario.email.id_for_label }}"
+                    value="{{ formulario.email.value|default_if_none:'' }}"
+                    autocomplete="email"
+                    required
+                    {% if formulario.email.errors %}aria-invalid="true" aria-describedby="erro-email"{% endif %}
+                >
+                {% if formulario.email.errors %}
+                    <div class="erro-campo" id="erro-email">{{ formulario.email.errors }}</div>
+                {% endif %}
+            </div>
+
+            <div class="campo-conta">
+                <label for="{{ formulario.password1.id_for_label }}">Senha</label>
+                <input
+                    type="password"
+                    name="{{ formulario.password1.html_name }}"
+                    id="{{ formulario.password1.id_for_label }}"
+                    autocomplete="new-password"
+                    required
+                    {% if formulario.password1.errors %}aria-invalid="true"{% endif %}
+                    {% if formulario.password1.help_text or formulario.password1.errors %}aria-describedby="{% if formulario.password1.help_text %}ajuda-senha{% endif %}{% if formulario.password1.help_text and formulario.password1.errors %} {% endif %}{% if formulario.password1.errors %}erro-senha{% endif %}"{% endif %}
+                >
+                {% if formulario.password1.help_text %}
+                    <div class="ajuda-campo" id="ajuda-senha">{{ formulario.password1.help_text }}</div>
+                {% endif %}
+                {% if formulario.password1.errors %}
+                    <div class="erro-campo" id="erro-senha">{{ formulario.password1.errors }}</div>
+                {% endif %}
+            </div>
+
+            <div class="campo-conta">
+                <label for="{{ formulario.password2.id_for_label }}">Confirme a senha</label>
+                <input
+                    type="password"
+                    name="{{ formulario.password2.html_name }}"
+                    id="{{ formulario.password2.id_for_label }}"
+                    autocomplete="new-password"
+                    required
+                    {% if formulario.password2.errors %}aria-invalid="true" aria-describedby="erro-confirmacao-senha"{% endif %}
+                >
+                {% if formulario.password2.errors %}
+                    <div class="erro-campo" id="erro-confirmacao-senha">{{ formulario.password2.errors }}</div>
+                {% endif %}
+            </div>
+
+            <button class="botao-conta" type="submit">Criar conta</button>
+        </form>
+
+        <p class="autenticacao__alternativa">
+            Já tem uma conta?
+            <a href="{% url 'contas:entrar' %}">Entrar</a>
+        </p>
+    </section>
+{% endblock %}
