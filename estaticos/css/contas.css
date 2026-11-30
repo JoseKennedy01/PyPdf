@@ -3,10 +3,10 @@
     width: min(100%, 30rem);
     margin-inline: auto;
     padding: 1.5rem;
-    background: var(--cor-superficie);
+    background: linear-gradient(145deg, #ffffff, #f8f7ff);
     border: 1px solid var(--cor-borda);
-    border-radius: 1rem;
-    box-shadow: 0 1rem 2.5rem rgb(23 36 54 / 7%);
+    border-radius: 1.25rem;
+    box-shadow: 0 1rem 2.5rem rgb(49 46 112 / 8%);
 }
 
 .autenticacao__cabecalho {
@@ -61,8 +61,12 @@
 
 .campo-conta input:focus-visible {
     border-color: var(--cor-primaria);
-    outline: 3px solid rgb(11 98 92 / 22%);
+    outline: 3px solid rgb(86 82 201 / 24%);
     outline-offset: 1px;
+}
+
+.campo-conta input:hover {
+    border-color: #aaa8e2;
 }
 
 .campo-conta input[aria-invalid="true"] {
@@ -88,8 +92,8 @@
 .erro-formulario {
     margin-block-end: 1.25rem;
     padding: 0.85rem 1rem;
-    background: #fff3f3;
-    border: 1px solid #e6a3a3;
+    background: #fff1ed;
+    border: 1px solid #f0b2a2;
     border-radius: 0.6rem;
 }
 
@@ -108,16 +112,24 @@
     min-height: 2.9rem;
     padding: 0.7rem 1rem;
     color: #ffffff;
-    background: var(--cor-primaria-hover);
+    background: linear-gradient(110deg, var(--cor-primaria-hover), #6259d6);
     border: 0;
     border-radius: 0.5rem;
     font: inherit;
     font-weight: 700;
     cursor: pointer;
+    box-shadow: 0 0.5rem 1rem rgb(64 60 169 / 18%);
+    transition: transform 160ms ease, box-shadow 160ms ease, filter 160ms ease;
 }
 
 .botao-conta:hover {
-    background: #063d39;
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+    box-shadow: 0 0.75rem 1.2rem rgb(64 60 169 / 23%);
+}
+
+.botao-conta:active {
+    transform: translateY(0);
 }
 
 .botao-conta:focus-visible {
@@ -138,5 +150,11 @@
 @media (max-width: 26rem) {
     .autenticacao {
         padding: 1.1rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .botao-conta {
+        transition-duration: 0.01ms;
     }
 }

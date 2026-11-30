@@ -31,12 +31,21 @@
             </div>
         {% endif %}
 
+        {% if request.GET.retomar == '1' and request.GET.tipo_conversao %}
+            <div class="aviso-retorno-conversor" role="status">
+                <strong>Login concluído.</strong> Mantivemos o tipo de conversão. Por segurança, selecione o arquivo novamente para continuar.
+            </div>
+        {% endif %}
+
         <form
             class="formulario-conversor"
             id="formulario-conversao"
             method="post"
             action="{% url 'conversoes:conversor' %}"
             enctype="multipart/form-data"
+            data-autenticado="{{ user.is_authenticated|yesno:'true,false' }}"
+            data-url-login="{% url 'contas:entrar' %}"
+            data-url-conversor="{% url 'conversoes:conversor' %}"
         >
             {% csrf_token %}
 
@@ -49,10 +58,10 @@
                     {% if formulario.tipo_conversao.errors %}aria-invalid="true" aria-describedby="erro-tipo-conversao"{% endif %}
                 >
                     <option value="">Selecione uma opção</option>
-                    <option value="pdf_para_png" {% if formulario.tipo_conversao.value == 'pdf_para_png' %}selected{% endif %}>
+                    <option value="pdf_para_png" {% if formulario.tipo_conversao.value == 'pdf_para_png' or request.GET.tipo_conversao == 'pdf_para_png' %}selected{% endif %}>
                         PDF para PNG
                     </option>
-                    <option value="png_para_pdf" {% if formulario.tipo_conversao.value == 'png_para_pdf' %}selected{% endif %}>
+                    <option value="png_para_pdf" {% if formulario.tipo_conversao.value == 'png_para_pdf' or request.GET.tipo_conversao == 'png_para_pdf' %}selected{% endif %}>
                         PNG para PDF
                     </option>
                 </select>
