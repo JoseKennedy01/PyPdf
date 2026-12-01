@@ -1,6 +1,11 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block titulo %}PyPdf | Conversão de documentos{% endblock %}
+
+{% block estilos %}
+    <link rel="stylesheet" href="{% static 'css/conversor.css' %}">
+{% endblock %}
 
 {% block navegacao %}
     <a href="{% url 'conversoes:pagina_inicial' %}" aria-current="page">Início</a>
@@ -18,39 +23,132 @@
 
 {% block conteudo %}
     <section class="inicio" aria-labelledby="titulo-inicio">
-        <div class="inicio__apresentacao">
-            <p class="inicio__etiqueta">Conversão simples e direta</p>
-            <h1 id="titulo-inicio">Seus documentos, no formato certo.</h1>
-            <p class="inicio__descricao">
-                Converta arquivos PDF e PNG com uma interface simples. Seus arquivos são validados
-                antes do processamento.
-            </p>
-
-            <div class="inicio__acoes">
-                {% if user.is_authenticated %}
-                    <a class="inicio__botao inicio__botao--principal" href="{% url 'conversoes:conversor' %}">
-                        Abrir conversor
+        <header class="inicio__apresentacao">
+            <div class="inicio__texto">
+                <p class="inicio__etiqueta"><span aria-hidden="true">✦</span> Conversão simples e direta</p>
+                <h1 id="titulo-inicio">Seus arquivos, prontos para o próximo passo.</h1>
+                <p class="inicio__descricao">
+                    Transforme PDF em imagens PNG ou reúna uma imagem PNG em um PDF. Explore as opções
+                    sem criar uma conta; o login será solicitado quando você pedir uma conversão.
+                </p>
+                <div class="inicio__acoes">
+                    <a class="inicio__botao inicio__botao--principal" href="#iniciar-conversao">
+                        Explorar conversor <span aria-hidden="true">↓</span>
                     </a>
-                {% else %}
-                    <a class="inicio__botao inicio__botao--principal" href="{% url 'contas:cadastro' %}">
-                        Criar conta
-                    </a>
-                    <a class="inicio__botao inicio__botao--secundario" href="{% url 'contas:entrar' %}">
-                        Entrar
-                    </a>
-                {% endif %}
+                    {% if not user.is_authenticated %}
+                        <a class="inicio__botao inicio__botao--secundario" href="{% url 'contas:entrar' %}">
+                            Já tenho conta
+                        </a>
+                    {% endif %}
+                </div>
             </div>
-        </div>
 
-        <section class="inicio__recursos" aria-label="Conversões disponíveis">
-            <article class="inicio__recurso">
-                <h2>PDF para PNG</h2>
-                <p>Gera uma imagem para cada página. Documentos com várias páginas são entregues em ZIP.</p>
-            </article>
-            <article class="inicio__recurso">
-                <h2>PNG para PDF</h2>
-                <p>Transforma uma imagem PNG válida em um documento PDF de uma página.</p>
-            </article>
+            <div class="inicio__ilustracao" aria-hidden="true">
+                <div class="inicio__arquivo inicio__arquivo--pdf"><span>PDF</span><i></i><i></i><i></i></div>
+                <span class="inicio__seta">➜</span>
+                <div class="inicio__arquivo inicio__arquivo--png"><span>PNG</span><i></i><i></i></div>
+                <span class="inicio__brilho inicio__brilho--um"></span>
+                <span class="inicio__brilho inicio__brilho--dois"></span>
+            </div>
+        </header>
+
+        <section class="inicio__recursos" aria-labelledby="titulo-recursos">
+            <div class="inicio__secao-cabecalho">
+                <div>
+                    <p class="inicio__sobretitulo">Ferramentas disponíveis</p>
+                    <h2 id="titulo-recursos">O que você pode converter</h2>
+                </div>
+                <p>Estas são as operações implementadas no MVP.</p>
+            </div>
+            <div class="inicio__grade-recursos">
+                <article class="inicio__recurso inicio__recurso--pdf">
+                    <span class="inicio__icone" aria-hidden="true">PDF</span>
+                    <div>
+                        <h3>PDF para PNG</h3>
+                        <p>Uma imagem por página. PDFs com várias páginas são entregues em um arquivo ZIP.</p>
+                    </div>
+                    <a href="#iniciar-conversao" aria-label="Escolher conversão de PDF para PNG">Experimentar <span aria-hidden="true">→</span></a>
+                </article>
+                <article class="inicio__recurso inicio__recurso--png">
+                    <span class="inicio__icone" aria-hidden="true">PNG</span>
+                    <div>
+                        <h3>PNG para PDF</h3>
+                        <p>Converta uma imagem PNG válida em um PDF de uma página.</p>
+                    </div>
+                    <a href="#iniciar-conversao" aria-label="Escolher conversão de PNG para PDF">Experimentar <span aria-hidden="true">→</span></a>
+                </article>
+            </div>
+            <p class="inicio__limite-produto">
+                Word e outras conversões ainda não estão disponíveis nesta versão.
+            </p>
+        </section>
+
+        <section class="conversor inicio__conversor" id="iniciar-conversao" aria-labelledby="titulo-conversor">
+            <header class="conversor__cabecalho">
+                <p class="conversor__etiqueta">Sem cadastro para explorar</p>
+                <h2 id="titulo-conversor">Prepare sua conversão</h2>
+                <p>Escolha uma operação e um arquivo. O login só será pedido quando você iniciar a conversão.</p>
+            </header>
+
+            <form
+                class="formulario-conversor"
+                id="formulario-conversao"
+                method="post"
+                action="{% url 'conversoes:conversor' %}"
+                enctype="multipart/form-data"
+                data-autenticado="{{ user.is_authenticated|yesno:'true,false' }}"
+                data-url-login="{% url 'contas:entrar' %}"
+                data-url-conversor="{% url 'conversoes:conversor' %}"
+            >
+                {% csrf_token %}
+
+                <div class="campo-conversor">
+                    <label for="tipo_conversao">Tipo de conversão</label>
+                    <select name="tipo_conversao" id="tipo_conversao" required>
+                        <option value="">Selecione uma opção</option>
+                        <option value="pdf_para_png">PDF para PNG</option>
+                        <option value="png_para_pdf">PNG para PDF</option>
+                    </select>
+                </div>
+
+                <div class="campo-conversor">
+                    <label for="arquivo">Arquivo</label>
+                    <input
+                        class="entrada-arquivo"
+                        type="file"
+                        name="arquivo"
+                        id="arquivo"
+                        accept=".pdf,.png,application/pdf,image/png"
+                        aria-describedby="ajuda-arquivo resumo-arquivo"
+                        required
+                    >
+                    <p class="ajuda-conversor" id="ajuda-arquivo">Aceita PDF ou PNG. Limite de 15 MB por arquivo.</p>
+                    <p class="resumo-arquivo" id="resumo-arquivo" aria-live="polite">Nenhum arquivo escolhido.</p>
+                    <p class="erro-campo-conversor" id="erro-validacao-navegador" role="alert" hidden></p>
+                </div>
+
+                <p class="nota-validacao">
+                    O servidor confere o tamanho e o conteúdo do arquivo antes de converter.
+                </p>
+                <button class="botao-conversor" type="submit">
+                    {% if user.is_authenticated %}Converter arquivo{% else %}Entrar para converter{% endif %}
+                </button>
+                <p class="estado-processamento" id="estado-processamento" role="status" aria-live="polite" hidden></p>
+            </form>
+        </section>
+
+        <section class="inicio__passos" aria-labelledby="titulo-passos">
+            <p class="inicio__sobretitulo">Como funciona</p>
+            <h2 id="titulo-passos">Três passos, sem surpresas</h2>
+            <ol>
+                <li><span>1</span><div><h3>Escolha o formato</h3><p>Selecione uma das conversões disponíveis.</p></div></li>
+                <li><span>2</span><div><h3>Envie o arquivo</h3><p>O limite atual é de 15 MB por arquivo.</p></div></li>
+                <li><span>3</span><div><h3>Baixe o resultado</h3><p>O navegador inicia o download quando o processamento termina.</p></div></li>
+            </ol>
         </section>
     </section>
+{% endblock %}
+
+{% block scripts %}
+    <script src="{% static 'js/conversor.js' %}" defer></script>
 {% endblock %}

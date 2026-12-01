@@ -4,6 +4,7 @@
     const campoTipo = formulario?.querySelector("select[name='tipo_conversao']");
     const campoArquivo = formulario?.querySelector("input[name='arquivo']");
     const resumoArquivo = document.getElementById("resumo-arquivo");
+    const ajudaArquivo = document.getElementById("ajuda-arquivo");
     const erroNavegador = document.getElementById("erro-validacao-navegador");
     const estadoProcessamento = document.getElementById("estado-processamento");
 
@@ -13,6 +14,7 @@
         !campoTipo ||
         !campoArquivo ||
         !resumoArquivo ||
+        !ajudaArquivo ||
         !erroNavegador ||
         !estadoProcessamento
     ) {
@@ -45,6 +47,41 @@
 
         // textContent trata o nome do arquivo como texto, nunca como HTML.
         resumoArquivo.textContent = `${arquivo.name} (${tamanhoFormatado} MB)`;
+    }
+
+    function atualizarFormatoAceito() {
+        const extensaoEsperada = {
+            pdf_para_png: "PDF",
+            png_para_pdf: "PNG",
+        }[campoTipo.value];
+
+        if (extensaoEsperada === "PDF") {
+            campoArquivo.accept = ".pdf,application/pdf";
+            ajudaArquivo.textContent = "Selecione um PDF. Limite de 15 MB por arquivo.";
+        } else if (extensaoEsperada === "PNG") {
+            campoArquivo.accept = ".png,image/png";
+            ajudaArquivo.textContent = "Selecione uma imagem PNG. Limite de 15 MB por arquivo.";
+        } else {
+            campoArquivo.accept = ".pdf,.png,application/pdf,image/png";
+            ajudaArquivo.textContent = "Aceita PDF ou PNG. Limite de 15 MB por arquivo.";
+        }
+    }
+
+    function redirecionarParaLogin() {
+        const urlConversor = new URL(
+            formulario.dataset.urlConversor || formulario.action,
+            window.location.origin,
+        );
+        urlConversor.searchParams.set("tipo_conversao", campoTipo.value);
+        urlConversor.searchParams.set("retomar", "1");
+
+        const urlLogin = new URL(formulario.dataset.urlLogin, window.location.origin);
+        urlLogin.searchParams.set("next", `${urlConversor.pathname}${urlConversor.search}`);
+
+        estadoProcessamento.textContent =
+            "Entre para continuar. O tipo escolhido será mantido; depois, selecione o arquivo novamente.";
+        estadoProcessamento.hidden = false;
+        window.location.assign(urlLogin.toString());
     }
 
     function validarSelecao(arquivo) {
@@ -162,6 +199,7 @@
     });
 
     campoTipo.addEventListener("change", () => {
+        atualizarFormatoAceito();
         if (campoArquivo.files?.[0]) {
             validarEExibirErro();
         } else {
@@ -178,9 +216,17 @@
             return;
         }
 
+        if (formulario.dataset.autenticado !== "true") {
+            evento.preventDefault();
+            redirecionarParaLogin();
+            return;
+        }
+
         // A rota retorna um download direto, sem uma página de progresso.
         estadoProcessamento.textContent =
             "Solicitação enviada. O download aparecerá no navegador quando a conversão terminar.";
         estadoProcessamento.hidden = false;
     });
+
+    atualizarFormatoAceito();
 })();
