@@ -377,6 +377,28 @@ a:focus-visible {
     font-size: 0.9rem;
 }
 
+.inicio__editor {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: clamp(1.25rem, 4vw, 2rem);
+    background: linear-gradient(125deg, #eef2ff, #edfaf7);
+    border: 1px solid #d9e2f2;
+    border-radius: 1rem;
+}
+
+.inicio__editor h2 {
+    margin: 0;
+    font-size: clamp(1.4rem, 4vw, 2rem);
+}
+
+.inicio__editor p:last-child {
+    max-width: 48rem;
+    margin-block: .55rem 0;
+    color: var(--cor-texto-secundario);
+}
+
 .inicio__ilustracao {
     position: relative;
     min-height: 13rem;
@@ -630,6 +652,11 @@ a:focus-visible {
 
     .inicio__secao-cabecalho > p {
         text-align: left;
+    }
+
+    .inicio__editor {
+        align-items: stretch;
+        flex-direction: column;
     }
 
     .inicio__acoes > a {

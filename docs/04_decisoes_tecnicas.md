@@ -18,8 +18,8 @@ Este documento registra as opções avaliadas. Kennedy e Thiago aprovaram Django
 |---|---|---|---|
 | PDF → PNG | pypdfium2, PyMuPDF, pdf2image/Poppler | pypdfium2 | Depende de binários PDFium; revisar plataforma e avisos das dependências incluídas. DPI e páginas aumentam CPU/memória. |
 | PNG → PDF | Pillow, ReportLab | Pillow | A documentação descreve saída PDF; validar transparência, orientação e tamanho. |
-| PDF → Word | pdfplumber + python-docx; pdf2docx + PyMuPDF | Prototipar pdfplumber + python-docx para evitar AGPL no caminho principal | Pode perder layout, fontes, colunas, imagens e tabelas. |
-| Word → PDF | LibreOffice em modo de linha de comando; PyMuPDF Office | LibreOffice | Executável externo, instalação, isolamento, fontes e tempo limite. Paginação pode divergir do Microsoft Word. |
+| PDF → Word | pypdfium2 + python-docx para cópia visual; pdfplumber + python-docx para extração | Implementado com escolha de modo: páginas como imagens em 300 DPI adaptativo ou extração de texto | Cópia visual mantém aparência, mas não tem texto editável. Extração editável não reproduz cores/posições; scans exigem OCR. |
+| Word → PDF | LibreOffice; Oxi via pacote Python `oxidocs` | Implementado com `oxidocs` em modo estrito, sem instalar suíte no sistema | Mecanismo Oxi em beta, pacote inclui binário de ~54 MB e licença MPL-2.0; não garante glifos idênticos ao Word e rejeita conteúdo que não consegue desenhar. |
 | PDF → Excel | Camelot + openpyxl; pdfplumber + openpyxl | Camelot para tabelas de PDFs digitais; pdfplumber como alternativa | PDF escaneado exige OCR; tabela visualmente complexa pode ser extraída incorretamente. Backends opcionais e extras pesados do Camelot precisam de revisão separada. |
 | Excel → PDF | LibreOffice ou renderizador próprio | LibreOffice | Avaliar impressão, fórmulas, gráficos, folhas e fontes. |
 | OCR | Tesseract; OCRmyPDF com Tesseract e pypdfium2 | OCRmyPDF como candidato para PDF pesquisável | Não é conversor direto para DOCX/XLSX; requer dados de idioma e componentes externos. |
@@ -33,6 +33,7 @@ Este documento registra as opções avaliadas. Kennedy e Thiago aprovaram Django
 | Pillow | HPND; documenta gravação de PDF | Candidata para PNG → PDF; preservar aviso. |
 | pdfplumber e pdfminer.six | MIT; pdfplumber funciona melhor com PDFs digitais e não faz OCR | Candidatas para texto e tabelas. |
 | python-docx | MIT; cria/atualiza DOCX, mas não converte PDF sozinho | Precisa de extrator de PDF. |
+| oxidocs | Núcleo Oxi MPL-2.0; integração Python MIT ou Apache-2.0 | Preservar avisos do pacote se redistribuir o binário. |
 | Camelot | MIT; extração tabular e exportação para planilha | Candidato; revisar dependências do modo escolhido. |
 | openpyxl | MIT/Expat; grava e lê XLSX | Candidato para planilhas. |
 | pdf2docx | Pacote declara MIT, mas importa PyMuPDF | Não adotar sem revisar dependência transitiva. |
@@ -50,7 +51,7 @@ Esta é uma triagem técnica, não uma análise jurídica. Verificar a licença 
 - Contas: autenticação Django; `contas.Usuario` contém nome e e-mail único, com login por e-mail, definido antes da primeira migração.
 - PDF → PNG: pypdfium2, configurado a 150 DPI e limitado a 15 páginas e 25 milhões de pixels por página no protótipo.
 - PNG → PDF: Pillow, com limite de 25 milhões de pixels na imagem.
-- Manter Word, Excel e OCR fora do MVP.
+- PDF → Word oferece modo visual (páginas como imagem) e modo de texto editável aproximado. Word → PDF usa o renderizador Oxi incluído no pacote Python; elementos não suportados param a conversão. OCR e Excel continuam fora do escopo.
 
 ## Fontes oficiais
 
@@ -58,6 +59,7 @@ Esta é uma triagem técnica, não uma análise jurídica. Verificar a licença 
 - [Pillow: formatos e escrita de PDF](https://pillow.readthedocs.io/en/stable/handbook/image-file-formats.html)
 - [pdfplumber: licença, escopo e limites](https://github.com/jsvine/pdfplumber)
 - [python-docx: licença MIT](https://github.com/python-openxml/python-docx/blob/master/LICENSE)
+- [Oxi/oxidocs: licença, instalação e limites](https://pypi.org/project/oxidocs/)
 - [Camelot: extração e licença](https://github.com/camelot-dev/camelot)
 - [openpyxl](https://openpyxl.readthedocs.io/en/stable/)
 - [pdf2docx importa PyMuPDF](https://github.com/ArtifexSoftware/pdf2docx/blob/master/pdf2docx/converter.py)
