@@ -25,6 +25,10 @@
         <form class="formulario-conta" method="post" action="{% url 'contas:cadastro' %}">
             {% csrf_token %}
 
+            {% if next %}
+                <input type="hidden" name="next" value="{{ next }}">
+            {% endif %}
+
             <div class="campo-conta">
                 <label for="{{ formulario.nome.id_for_label }}">Nome</label>
                 <input
@@ -97,7 +101,11 @@
 
         <p class="autenticacao__alternativa">
             Já tem uma conta?
-            <a href="{% url 'contas:entrar' %}">Entrar</a>
+            {% if next %}
+                <a href="{% url 'contas:entrar' %}?next={{ next|urlencode }}">Entrar</a>
+            {% else %}
+                <a href="{% url 'contas:entrar' %}">Entrar</a>
+            {% endif %}
         </p>
     </section>
 {% endblock %}

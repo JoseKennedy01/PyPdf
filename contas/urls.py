@@ -1,4 +1,4 @@
-from django.contrib.auth import views as visualizacoes_autenticacao
+from django.contrib.auth.views import LogoutView
 from django.urls import path
 
 from . import views
@@ -9,15 +9,12 @@ urlpatterns = [
     path('cadastro/', views.cadastro, name='cadastro'),
     path(
         'entrar/',
-        visualizacoes_autenticacao.LoginView.as_view(
-            template_name='contas/entrar.html',
-            redirect_authenticated_user=True,
-        ),
+        views.EntrarView.as_view(),
         name='entrar',
     ),
     path(
         'sair/',
-        visualizacoes_autenticacao.LogoutView.as_view(),
+        LogoutView.as_view(),
         name='sair',
     ),
 ]

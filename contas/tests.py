@@ -79,3 +79,101 @@ class TestesUsuario(TestCase):
         self.assertEqual(resposta_logout.status_code, 302)
         self.assertEqual(resposta_logout['Location'], '/')
         self.assertNotIn('_auth_user_id', self.client.session)
+
+    def test_login_redireciona_para_destino_local_e_preserva_tipo(self):
+        destino = '/conversor/?tipo_conversao=pdf_para_png&retomar=1'
+        Usuario.objects.create_user(
+            email='pessoa@exemplo.com',
+            nome='Pessoa PyPdf',
+            password='SenhaPyPdf!12345',
+        )
+
+        resposta_login = self.client.post('/contas/entrar/', {
+            'username': 'pessoa@exemplo.com',
+            'password': 'SenhaPyPdf!12345',
+            'next': destino,
+        })
+
+        self.assertEqual(resposta_login.status_code, 302)
+        self.assertEqual(resposta_login['Location'], destino)
+
+    def test_login_preserva_destino_da_pagina_get_ate_o_post(self):
+        destino = '/conversor/?tipo_conversao=png_para_pdf&retomar=1'
+        Usuario.objects.create_user(
+            email='pessoa@exemplo.com',
+            nome='Pessoa PyPdf',
+            password='SenhaPyPdf!12345',
+        )
+        self.client.get('/contas/entrar/', {'next': destino})
+
+        resposta = self.client.post('/contas/entrar/', {
+            'username': 'pessoa@exemplo.com',
+            'password': 'SenhaPyPdf!12345',
+        })
+
+        self.assertEqual(resposta['Location'], destino)
+
+    def test_login_recusa_next_externo(self):
+        Usuario.objects.create_user(
+            email='pessoa@exemplo.com',
+            nome='Pessoa PyPdf',
+            password='SenhaPyPdf!12345',
+        )
+
+        resposta = self.client.post('/contas/entrar/', {
+            'username': 'pessoa@exemplo.com',
+            'password': 'SenhaPyPdf!12345',
+            'next': 'https://externo.invalid/roubar-sessao',
+        })
+
+        self.assertEqual(resposta.status_code, 302)
+        self.assertEqual(resposta['Location'], '/')
+
+    def test_next_externo_nao_reaproveita_destino_seguro_antigo_da_sessao(self):
+        Usuario.objects.create_user(
+            email='pessoa@exemplo.com',
+            nome='Pessoa PyPdf',
+            password='SenhaPyPdf!12345',
+        )
+        self.client.get('/contas/entrar/', {
+            'next': '/conversor/?tipo_conversao=pdf_para_png&retomar=1',
+        })
+
+        resposta = self.client.post('/contas/entrar/', {
+            'username': 'pessoa@exemplo.com',
+            'password': 'SenhaPyPdf!12345',
+            'next': 'https://externo.invalid/destino',
+        })
+
+        self.assertEqual(resposta['Location'], '/')
+
+    def test_cadastro_retorna_ao_destino_seguro_guardado_no_fluxo_de_login(self):
+        destino = '/conversor/?tipo_conversao=png_para_pdf&retomar=1'
+        self.client.get('/contas/entrar/', {'next': destino})
+        resposta_cadastro = self.client.get('/contas/cadastro/')
+
+        self.assertEqual(resposta_cadastro.context['next'], destino)
+        resposta = self.client.post('/contas/cadastro/', {
+            'nome': 'Nova Pessoa',
+            'email': 'nova@exemplo.com',
+            'password1': 'SenhaPyPdf!12345',
+            'password2': 'SenhaPyPdf!12345',
+        })
+
+        self.assertEqual(resposta.status_code, 302)
+        self.assertEqual(resposta['Location'], destino)
+
+    def test_cadastro_recusa_destino_externo(self):
+        self.client.get('/contas/cadastro/', {
+            'next': 'https://externo.invalid/destino',
+        })
+
+        resposta = self.client.post('/contas/cadastro/', {
+            'nome': 'Nova Pessoa',
+            'email': 'nova@exemplo.com',
+            'password1': 'SenhaPyPdf!12345',
+            'password2': 'SenhaPyPdf!12345',
+        })
+
+        self.assertEqual(resposta.status_code, 302)
+        self.assertEqual(resposta['Location'], '/')

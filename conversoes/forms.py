@@ -1,5 +1,6 @@
 from django import forms
 
+from .constantes import TIPOS_CONVERSAO
 from .excecoes import ErroArquivo
 from .validadores import validar_arquivo
 

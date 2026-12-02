@@ -10,7 +10,7 @@ Este documento define como os templates de Thiago se conectam às rotas criadas 
 | `contas:cadastro` | `/contas/cadastro/` | Público | Cadastro |
 | `contas:entrar` | `/contas/entrar/` | Público | Login |
 | `contas:sair` | `/contas/sair/` | Autenticado, somente POST | Encerrar sessão |
-| `conversoes:conversor` | `/conversor/` | Autenticado | Página e envio de conversões |
+| `conversoes:conversor` | `/conversor/` | GET público; POST autenticado | Exibir o conversor e executar conversões |
 
 Nos templates, preferir `{% url 'contas:entrar' %}` e os demais nomes de rota em vez de escrever caminhos fixos.
 
@@ -22,6 +22,7 @@ Nos templates, preferir `{% url 'contas:entrar' %}` e os demais nomes de rota em
 - O formulário deve incluir `{% csrf_token %}`.
 - Erros de validação são disponibilizados por `formulario`.
 - O cadastro válido autentica o usuário e redireciona para `/`.
+- Se o cadastro for escolhido a partir de um fluxo de login com `next` seguro, o Back-end mantém somente o destino local na sessão e retorna ao conversor após o cadastro.
 
 ## Formulário de login
 
@@ -31,7 +32,9 @@ Nos templates, preferir `{% url 'contas:entrar' %}` e os demais nomes de rota em
 - O campo `username` deve ser apresentado visualmente como “E-mail”.
 - O formulário deve incluir `{% csrf_token %}`.
 - Erros estão no contexto `form` da view padrão de login.
-- Login válido redireciona para `/`.
+- Login válido retorna ao destino local seguro de `next`, se houver; caso contrário, redireciona para `/`.
+- Destinos externos são rejeitados.
+- Após login, o tipo escolhido pode ser enviado em `next=/conversor/?tipo_conversao=pdf_para_png&retomar=1`.
 
 ## Formulário do conversor
 
@@ -43,6 +46,10 @@ Nos templates, preferir `{% url 'contas:entrar' %}` e os demais nomes de rota em
 - O formulário deve incluir `{% csrf_token %}`.
 - Erros ficam em `formulario`.
 - A validação no navegador é apenas conveniência; o servidor repete as validações.
+- GET `/conversor/` é público e aceita tipo inicial somente se `retomar=1` e o tipo pertencer ao MVP.
+- POST anônimo é interrompido antes de chamar qualquer conversor e redirecionado ao login.
+- Para levar o visitante ao login, a interface usa `next` com o caminho local do conversor, tipo permitido e `retomar=1`.
+- O arquivo nunca deve ser enviado antes da autenticação, guardado em sessão ou restaurado automaticamente. Deve ser selecionado novamente após o retorno.
 
 ## Downloads e limites
 

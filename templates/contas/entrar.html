@@ -65,7 +65,11 @@
 
         <p class="autenticacao__alternativa">
             Ainda não tem uma conta?
-            <a href="{% url 'contas:cadastro' %}">Criar conta</a>
+            {% if next %}
+                <a href="{% url 'contas:cadastro' %}?next={{ next|urlencode }}">Criar conta</a>
+            {% else %}
+                <a href="{% url 'contas:cadastro' %}">Criar conta</a>
+            {% endif %}
         </p>
     </section>
 {% endblock %}
