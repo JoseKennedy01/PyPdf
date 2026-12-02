@@ -8,7 +8,7 @@ O desenvolvimento será feito com Python e Django no back-end e HTML, CSS e Java
 
 A aplicação é destinada a pessoas que precisam converter documentos, como estudantes e usuários domésticos ou profissionais.
 
-O uso exigirá cadastro e login. Não haverá conversão anônima no MVP.
+Visitantes podem conhecer e abrir o conversor sem cadastro. Executar uma conversão exige cadastro e login; não haverá processamento anônimo no MVP.
 
 No MVP, o cadastro solicita nome, e-mail e senha. O login utiliza e-mail e senha. A confirmação de e-mail e a recuperação de senha ainda serão avaliadas para versões futuras.
 
@@ -24,7 +24,8 @@ No MVP, o cadastro solicita nome, e-mail e senha. O login utiliza e-mail e senha
 
 O MVP deverá incluir:
 
-- Cadastro e login obrigatórios.
+- Cadastro e login obrigatórios para executar conversões.
+- Página inicial e interface do conversor acessíveis a visitantes.
 - Conversão de PDF para PNG.
 - Conversão de PNG para PDF.
 - Limite de 15 MB por arquivo enviado.
@@ -61,4 +62,4 @@ PDF para Word será tratado como uma conversão de melhor esforço. Não será p
 
 ## 8. Estado do produto
 
-O Back-end inicial implementa autenticação e as duas conversões do MVP. A interface HTML/CSS/JavaScript está sendo desenvolvida em uma branch separada. Word, Excel e OCR permanecem fora do MVP.
+O Back-end implementa autenticação e as duas conversões do MVP. A interface inicial está integrada; a experiência pública do conversor está sendo desenvolvida em branch separada. Word, Excel e OCR permanecem fora do MVP.

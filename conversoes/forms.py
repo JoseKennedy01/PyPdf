@@ -1,5 +1,6 @@
 from django import forms
 
+from .constantes import TIPOS_CONVERSAO
 from .excecoes import ErroArquivo
 from .validadores import validar_arquivo
 
@@ -7,10 +8,7 @@ from .validadores import validar_arquivo
 class FormularioConversao(forms.Form):
     tipo_conversao = forms.ChoiceField(
         label='Tipo de conversão',
-        choices=(
-            ('pdf_para_png', 'PDF para PNG'),
-            ('png_para_pdf', 'PNG para PDF'),
-        ),
+        choices=TIPOS_CONVERSAO,
     )
     arquivo = forms.FileField(label='Arquivo')
 

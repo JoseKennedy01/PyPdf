@@ -2,11 +2,12 @@
 
 Aplicação web de conversão de documentos com Python e Django.
 
-> **Status:** base inicial do Back-end implementada na branch `feature/base-backend`. As telas do Front-end ainda serão desenvolvidas pelo Thiago na branch `feature/base-frontend`.
+> **Status:** base inicial do Back-end e primeiras telas foram integradas à `main`. A experiência pública do conversor e o retorno após autenticação estão sendo desenvolvidos em branches separadas.
 
 ## MVP aprovado
 
 - Cadastro com nome, e-mail único e senha; login por e-mail e senha.
+- Visitantes podem abrir o conversor; executar conversões exige autenticação.
 - PDF para PNG: uma imagem por página; ZIP quando houver várias.
 - PNG para PDF.
 - Limite de 15 MB por arquivo e 15 páginas por PDF.
@@ -67,4 +68,4 @@ py -3.14 -m venv .venv
 .\.venv\Scripts\python.exe manage.py runserver
 ```
 
-As páginas HTML e os estilos dependem do PR do Front-end do Thiago. O banco de desenvolvimento é SQLite (`db.sqlite3`), ignorado pelo Git.
+As primeiras páginas HTML e estilos já estão no projeto. O banco de desenvolvimento é SQLite (`db.sqlite3`), ignorado pelo Git.

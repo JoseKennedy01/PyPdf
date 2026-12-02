@@ -4,9 +4,13 @@
 
 Todo arquivo recebido é entrada não confiável. Extensão, nome, MIME informado pelo navegador ou tamanho, sozinhos, não provam que o arquivo é seguro.
 
-## Controles recomendados
+## Controles implementados e recomendações restantes
 
-1. Exigir sessão autenticada e proteção CSRF no upload.
+O Back-end permite GET público do conversor, mas verifica autenticação antes de validar ou chamar um serviço em POST. Destinos de retorno após login e cadastro são limitados a caminhos locais seguros. O tipo de conversão é preservado apenas quando corresponde a uma opção do MVP; nenhum arquivo é guardado na sessão. A proteção CSRF continua ativa.
+
+Os controles ainda necessários antes da implantação incluem limite de corpo no proxy, timeout e isolamento do processamento, concorrência, limpeza de temporários após falhas e configuração segura de produção.
+
+1. Exigir sessão autenticada e proteção CSRF antes de validar/processar o POST de conversão.
 2. Limitar o corpo da requisição no servidor/proxy e validar até 15 MB por arquivo no Django. Os limites de memória internos não substituem o limite do servidor web.
 3. Verificar extensão permitida, assinatura real e capacidade de abrir o documento. Não confiar em content_type enviado pelo cliente.
 4. Processar uploads em blocos quando adequado, evitando carregá-los integralmente na memória.

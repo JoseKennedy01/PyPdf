@@ -36,7 +36,7 @@ O Django solicitará e-mail, nome e senha. A administração fica em `/admin/`.
 .\.venv\Scripts\python.exe manage.py test contas conversoes
 ```
 
-As telas de início, autenticação e conversor serão adicionadas no PR da branch `feature/base-frontend`. Até a integração desse trabalho, as rotas que renderizam templates ainda não terão suas páginas.
+As telas iniciais de início, autenticação e conversor estão integradas à `main`. O GET `/conversor/` é público; o POST exige autenticação. A nova experiência de visitantes e retorno após autenticação está sendo desenvolvida em branches separadas.
 
 ## Limites iniciais do MVP
 

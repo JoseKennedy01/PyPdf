@@ -26,14 +26,13 @@ A lógica de processamento deve ficar em serviços separados das views. Assim, u
 
 ## Fluxo recomendado
 
-1. Usuário autenticado envia um arquivo.
-2. O navegador pode verificar extensão e tamanho para orientar o usuário, mas isso não é uma proteção de segurança.
-3. Django verifica sessão, CSRF e limite de upload.
-4. Validador verifica assinatura real e se o documento pode ser aberto.
-5. Serviço converte usando arquivos temporários que não são servidos como mídia pública.
-6. Aplicação confirma formato e existência do resultado.
-7. Download é liberado apenas à conta proprietária da tarefa.
-8. Saídas temporárias são fechadas ao concluir o download; política de limpeza e retenção para falhas e produção permanece pendente.
+1. Visitante abre o GET do conversor e escolhe localmente o tipo e o arquivo.
+2. A interface leva o visitante ao login sem enviar o arquivo; após autenticar, o tipo é preservado e o arquivo é escolhido novamente.
+3. Django exige sessão autenticada e CSRF no POST de conversão.
+4. Validador verifica tamanho, extensão, assinatura real e possibilidade de abrir o documento.
+5. Serviço converte usando saídas temporárias que não são servidas como mídia pública.
+6. A aplicação retorna o resultado como download direto; não mantém histórico do arquivo.
+7. A resposta fecha a saída temporária ao concluir o download; política de limpeza após falhas e retenção em produção permanece pendente.
 
 ## Processamento
 
