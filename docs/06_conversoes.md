@@ -5,13 +5,16 @@
 Aprovado:
 - PDF → PNG.
 - PNG → PDF.
+- PDF → Word (DOCX), com modo visual ou texto extraído.
+- Word (DOCX) → PDF com o renderizador Oxi em modo estrito.
+- Editor de texto para DOCX, com exportação de uma nova cópia.
 - Cadastro/login com e-mail e senha.
 - Limite de 15 MB por arquivo.
 - Uma imagem PNG por página de PDF.
 - ZIP quando a saída tiver várias imagens.
 - Recusa de PDFs protegidos por senha.
 
-As conversões estão implementadas no Back-end inicial. As telas do Front-end serão integradas em branch separada.
+As conversões e o editor estão integrados ao front-end e ao back-end do projeto.
 
 ## Operações e tecnologias candidatas
 
@@ -19,8 +22,8 @@ As conversões estão implementadas no Back-end inicial. As telas do Front-end s
 |---|---|---|---|
 | PDF → PNG | PDF sem senha até 15 MB e 15 páginas; uma imagem por página | PNG direto para uma página; ZIP para várias | pypdfium2, 150 DPI, máximo de 25 milhões de pixels por página |
 | PNG → PDF | Um PNG até 15 MB e 25 milhões de pixels; PDF de uma página | Pillow grava imagem RGB em PDF | Pillow |
-| PDF → DOCX (futuro) | PDF digitalizado ou com texto; DOCX editável | Layout e tabelas podem divergir; OCR à parte para scans | Comparar pdfplumber + python-docx com pdf2docx, revendo licença transitiva |
-| DOCX → PDF (futuro) | DOCX para PDF | Fontes e paginação podem divergir | LibreOffice isolado |
+| PDF → DOCX | PDF; página como imagem ou texto editável | Modo visual renderiza uma imagem de alta resolução por página; modo texto extrai texto selecionável com layout aproximado | pypdfium2 + python-docx; pdfplumber para modo editável |
+| DOCX → PDF | DOCX para PDF | Oxi converte em modo estrito; conteúdo não suportado interrompe o fluxo em vez de gerar arquivo parcial. Fontes alternativas podem mudar os desenhos dos glifos | Pacote Python `oxidocs` (núcleo Oxi MPL-2.0, em beta) |
 | PDF → XLSX (futuro) | PDF com tabelas para planilha | Scans exigem OCR; conferir células | Camelot + openpyxl; pdfplumber alternativa |
 | XLSX → PDF (futuro) | Planilha para PDF | Conferir impressão, fórmulas, gráficos e fontes | LibreOffice isolado |
 | OCR (futuro) | PDF digitalizado para PDF pesquisável/texto | Acurácia varia por idioma e scan | OCRmyPDF + Tesseract; não converte sozinho para DOCX/XLSX |
@@ -38,7 +41,11 @@ As conversões estão implementadas no Back-end inicial. As telas do Front-end s
 
 PDF → PNG é renderização, não extração de texto. DPI alto melhora definição, mas aumenta CPU, memória e saída. O protótipo usa 150 DPI e 15 páginas; esses valores devem ser medidos com amostras e ajustados antes de aprovação pública.
 
-PDF → Word/Excel varia com o documento. PDFs digitais costumam ser mais fáceis de extrair que scans. Não prometer layout idêntico; validar com amostras e permitir revisão manual.
+PDF → Word/Excel varia com o documento. PDFs com texto selecionável são necessários para a extração atual; scans exigem OCR. Não prometer layout idêntico; validar com amostras e permitir revisão manual.
+
+O editor DOCX carrega parágrafos, títulos e texto de tabelas para uma área editável no navegador. Negrito, itálico, sublinhado, títulos e listas podem ser exportados. Imagens, comentários, colunas e formatação avançada do arquivo de origem não são preservados. O documento não fica salvo na conta; não há colaboração em tempo real.
+
+O pacote `oxidocs` inclui o mecanismo de conversão dentro do ambiente virtual; não requer instalar LibreOffice no sistema. A versão fixada está em beta, e a documentação do projeto informa que o desenho dos glifos pode diferir do Word. A opção PDF → Word visual rasteriza páginas a até 300 DPI dentro do limite de pixels, portanto mantém a aparência mas não torna o texto editável.
 
 ## Casos para testes futuros
 

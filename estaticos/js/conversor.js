@@ -2,6 +2,8 @@
 (() => {
     const formulario = document.getElementById("formulario-conversao");
     const campoTipo = formulario?.querySelector("select[name='tipo_conversao']");
+    const campoModoPdfWord = formulario?.querySelector("select[name='modo_pdf_word']");
+    const opcoesPdfWord = document.getElementById("campo-modo-pdf-word");
     const campoArquivo = formulario?.querySelector("input[name='arquivo']");
     const resumoArquivo = document.getElementById("resumo-arquivo");
     const ajudaArquivo = document.getElementById("ajuda-arquivo");
@@ -12,6 +14,8 @@
     if (
         !formulario ||
         !campoTipo ||
+        !campoModoPdfWord ||
+        !opcoesPdfWord ||
         !campoArquivo ||
         !resumoArquivo ||
         !ajudaArquivo ||
@@ -50,9 +54,12 @@
     }
 
     function atualizarFormatoAceito() {
+        opcoesPdfWord.hidden = campoTipo.value !== "pdf_para_word";
         const extensaoEsperada = {
             pdf_para_png: "PDF",
             png_para_pdf: "PNG",
+            pdf_para_word: "PDF",
+            word_para_pdf: "Word (.docx)",
         }[campoTipo.value];
 
         if (extensaoEsperada === "PDF") {
@@ -61,9 +68,12 @@
         } else if (extensaoEsperada === "PNG") {
             campoArquivo.accept = ".png,image/png";
             ajudaArquivo.textContent = "Selecione uma imagem PNG. Limite de 15 MB por arquivo.";
+        } else if (extensaoEsperada === "Word (.docx)") {
+            campoArquivo.accept = ".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+            ajudaArquivo.textContent = "Selecione um documento Word .docx. Limite de 15 MB por arquivo.";
         } else {
-            campoArquivo.accept = ".pdf,.png,application/pdf,image/png";
-            ajudaArquivo.textContent = "Aceita PDF ou PNG. Limite de 15 MB por arquivo.";
+            campoArquivo.accept = ".pdf,.png,.docx,application/pdf,image/png,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+            ajudaArquivo.textContent = "Aceita PDF, PNG ou Word .docx. Limite de 15 MB por arquivo.";
         }
     }
 
@@ -73,13 +83,14 @@
             window.location.origin,
         );
         urlConversor.searchParams.set("tipo_conversao", campoTipo.value);
+        urlConversor.searchParams.set("modo_pdf_word", campoModoPdfWord.value || "preservar_visual");
         urlConversor.searchParams.set("retomar", "1");
 
         const urlLogin = new URL(formulario.dataset.urlLogin, window.location.origin);
         urlLogin.searchParams.set("next", `${urlConversor.pathname}${urlConversor.search}`);
 
         estadoProcessamento.textContent =
-            "Entre para continuar. O tipo escolhido será mantido; depois, selecione o arquivo novamente.";
+            "Entre para continuar. O formato e o modo escolhidos serão mantidos; depois, selecione o arquivo novamente.";
         estadoProcessamento.hidden = false;
         window.location.assign(urlLogin.toString());
     }
@@ -117,6 +128,8 @@
         const extensaoEsperada = {
             pdf_para_png: "pdf",
             png_para_pdf: "png",
+            pdf_para_word: "pdf",
+            word_para_pdf: "docx",
         }[campoTipo.value];
 
         if (extensaoEsperada && extensao !== extensaoEsperada) {

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% load static %}
+{% block titulo %}Editor Word | PyPdf{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{% static 'css/editor-word.css' %}">{% endblock %}
+{% block navegacao %}
+    <a href="{% url 'conversoes:pagina_inicial' %}">Início</a>
+    <a href="{% url 'conversoes:conversor' %}">Conversor</a>
+    <a href="{% url 'conversoes:editor_word' %}" aria-current="page">Editor Word</a>
+    <form class="navegacao__formulario" method="post" action="{% url 'contas:sair' %}">{% csrf_token %}<button type="submit">Sair</button></form>
+{% endblock %}
+{% block conteudo %}
+<section class="editor-word" aria-labelledby="titulo-editor">
+    <header class="editor-word__cabecalho">
+        <p class="editor-word__etiqueta">Área editável</p>
+        <h1 id="titulo-editor">Editor de documentos Word</h1>
+        <p>Envie um DOCX para editar texto, títulos e listas no navegador. Ao exportar, você baixa um novo documento.</p>
+    </header>
+    {% if erros_editor %}<div class="editor-word__erro" role="alert"><strong>Não foi possível abrir o documento.</strong><ul>{% for erro in erros_editor %}<li>{{ erro }}</li>{% endfor %}</ul></div>{% endif %}
+    <form class="editor-word__upload" method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <label for="arquivo-word">Abrir documento Word (.docx)</label>
+        <input id="arquivo-word" name="arquivo" type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" required>
+        <p>Limite de 15 MB. O documento é processado durante esta solicitação e não fica salvo na conta.</p>
+        <button class="editor-word__botao" type="submit">Abrir documento</button>
+    </form>
+    {% if blocos_editor %}
+    <section class="editor-word__workspace" aria-label="Área para editar documento">
+        <div class="editor-word__barra">
+            <p><strong id="nome-documento">{{ nome_documento }}</strong><span>Alterações ficam nesta página até você baixar o DOCX.</span></p>
+            <div class="editor-word__ferramentas" role="toolbar" aria-label="Formatação básica">
+                <button type="button" data-formato="bold" aria-label="Negrito"><strong>B</strong></button>
+                <button type="button" data-formato="italic" aria-label="Itálico"><em>I</em></button>
+                <button type="button" data-formato="underline" aria-label="Sublinhado"><u>U</u></button>
+                <button type="button" data-formato="h1">Título</button>
+                <button type="button" data-formato="p">Parágrafo</button>
+                <button type="button" data-formato="insertUnorderedList">Lista</button>
+            </div>
+        </div>
+        <div class="editor-word__papel"><div id="corpo-editor" class="editor-word__corpo" contenteditable="true" role="textbox" aria-label="Texto do documento" aria-multiline="true"></div></div>
+        <div class="editor-word__acoes">
+            <p id="estado-editor" role="status" aria-live="polite">Revise o documento e baixe a cópia editada.</p>
+            <button id="baixar-word" class="editor-word__botao" type="button" data-url-exportar="{% url 'conversoes:exportar_word_editado' %}">Baixar DOCX editado</button>
+        </div>
+        <p class="editor-word__limite">Este editor trabalha com texto, títulos, listas e tabelas convertidas em texto. Imagens, colunas, comentários e formatação avançada do arquivo original não são preservados. Não há salvamento automático ou edição colaborativa em tempo real.</p>
+        <div id="csrf-token-editor" hidden>{% csrf_token %}</div>
+        {{ blocos_editor|json_script:"blocos-editor-dados" }}
+    </section>
+    {% endif %}
+</section>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/editor-word.js' %}" defer></script>{% endblock %}

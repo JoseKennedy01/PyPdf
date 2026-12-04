@@ -11,6 +11,7 @@
     <a href="{% url 'conversoes:pagina_inicial' %}" aria-current="page">Início</a>
     {% if user.is_authenticated %}
         <a href="{% url 'conversoes:conversor' %}">Conversor</a>
+        <a href="{% url 'conversoes:editor_word' %}">Editor Word</a>
         <form class="navegacao__formulario" method="post" action="{% url 'contas:sair' %}">
             {% csrf_token %}
             <button type="submit">Sair</button>
@@ -28,8 +29,8 @@
                 <p class="inicio__etiqueta"><span aria-hidden="true">✦</span> Conversão simples e direta</p>
                 <h1 id="titulo-inicio">Seus arquivos, prontos para o próximo passo.</h1>
                 <p class="inicio__descricao">
-                    Transforme PDF em imagens PNG ou reúna uma imagem PNG em um PDF. Explore as opções
-                    sem criar uma conta; o login será solicitado quando você pedir uma conversão.
+                    Converta entre PDF, PNG e Word, ou edite o texto de um documento DOCX. Explore as opções
+                    sem criar uma conta; o login será solicitado ao iniciar uma conversão ou abrir o editor.
                 </p>
                 <div class="inicio__acoes">
                     <a class="inicio__botao inicio__botao--principal" href="#iniciar-conversao">
@@ -67,7 +68,7 @@
                         <h3>PDF para PNG</h3>
                         <p>Uma imagem por página. PDFs com várias páginas são entregues em um arquivo ZIP.</p>
                     </div>
-                    <a href="#iniciar-conversao" aria-label="Escolher conversão de PDF para PNG">Experimentar <span aria-hidden="true">→</span></a>
+                    <a href="?tipo_conversao=pdf_para_png#iniciar-conversao" aria-label="Escolher conversão de PDF para PNG">Experimentar <span aria-hidden="true">→</span></a>
                 </article>
                 <article class="inicio__recurso inicio__recurso--png">
                     <span class="inicio__icone" aria-hidden="true">PNG</span>
@@ -75,12 +76,29 @@
                         <h3>PNG para PDF</h3>
                         <p>Converta uma imagem PNG válida em um PDF de uma página.</p>
                     </div>
-                    <a href="#iniciar-conversao" aria-label="Escolher conversão de PNG para PDF">Experimentar <span aria-hidden="true">→</span></a>
+                    <a href="?tipo_conversao=png_para_pdf#iniciar-conversao" aria-label="Escolher conversão de PNG para PDF">Experimentar <span aria-hidden="true">→</span></a>
+                </article>
+                <article class="inicio__recurso inicio__recurso--pdf">
+                    <span class="inicio__icone" aria-hidden="true">PDF</span>
+                    <div><h3>PDF para Word</h3><p>Escolha preservar a aparência das páginas ou extrair texto editável com layout aproximado.</p></div>
+                    <a href="?tipo_conversao=pdf_para_word#iniciar-conversao" aria-label="Escolher conversão de PDF para Word">Experimentar <span aria-hidden="true">→</span></a>
+                </article>
+                <article class="inicio__recurso inicio__recurso--png">
+                    <span class="inicio__icone" aria-hidden="true">DOCX</span>
+                    <div><h3>Word para PDF</h3><p>Renderiza o DOCX mantendo melhor a paginação, alinhamento, cores e imagens.</p></div>
+                    <a href="?tipo_conversao=word_para_pdf#iniciar-conversao" aria-label="Escolher conversão de Word para PDF">Experimentar <span aria-hidden="true">→</span></a>
                 </article>
             </div>
-            <p class="inicio__limite-produto">
-                Word e outras conversões ainda não estão disponíveis nesta versão.
-            </p>
+            <p class="inicio__limite-produto">Na opção visual, PDF→Word mantém cada página como imagem. Na opção editável, o layout pode mudar. PDF escaneado não gera texto editável sem OCR.</p>
+        </section>
+
+        <section class="inicio__editor" aria-labelledby="titulo-editor-word">
+            <div>
+                <p class="inicio__sobretitulo">Área de edição</p>
+                <h2 id="titulo-editor-word">Edite o texto do seu Word</h2>
+                <p>Abra um DOCX, ajuste parágrafos, títulos e listas e baixe uma nova cópia. O editor não salva documentos na sua conta e não oferece colaboração em tempo real.</p>
+            </div>
+            <a class="inicio__botao inicio__botao--principal" href="{% url 'conversoes:editor_word' %}">Abrir editor Word <span aria-hidden="true">→</span></a>
         </section>
 
         <section class="conversor inicio__conversor" id="iniciar-conversao" aria-labelledby="titulo-conversor">
@@ -106,9 +124,20 @@
                     <label for="tipo_conversao">Tipo de conversão</label>
                     <select name="tipo_conversao" id="tipo_conversao" required>
                         <option value="">Selecione uma opção</option>
-                        <option value="pdf_para_png">PDF para PNG</option>
-                        <option value="png_para_pdf">PNG para PDF</option>
+                        <option value="pdf_para_png" {% if request.GET.tipo_conversao == 'pdf_para_png' %}selected{% endif %}>PDF para PNG</option>
+                        <option value="png_para_pdf" {% if request.GET.tipo_conversao == 'png_para_pdf' %}selected{% endif %}>PNG para PDF</option>
+                        <option value="pdf_para_word" {% if request.GET.tipo_conversao == 'pdf_para_word' %}selected{% endif %}>PDF para Word</option>
+                        <option value="word_para_pdf" {% if request.GET.tipo_conversao == 'word_para_pdf' %}selected{% endif %}>Word para PDF</option>
                     </select>
+                </div>
+
+                <div class="campo-conversor" id="campo-modo-pdf-word" {% if request.GET.tipo_conversao != 'pdf_para_word' %}hidden{% endif %}>
+                    <label for="modo_pdf_word">Resultado de PDF para Word</label>
+                    <select name="modo_pdf_word" id="modo_pdf_word">
+                        <option value="preservar_visual" {% if request.GET.modo_pdf_word != 'texto_editavel' %}selected{% endif %}>Preservar aparência (páginas como imagem)</option>
+                        <option value="texto_editavel" {% if request.GET.modo_pdf_word == 'texto_editavel' %}selected{% endif %}>Extrair texto editável (layout aproximado)</option>
+                    </select>
+                    <p class="ajuda-conversor">A opção visual mantém cores, fontes e posicionamento; o texto dentro das páginas não poderá ser editado.</p>
                 </div>
 
                 <div class="campo-conversor">
@@ -118,11 +147,11 @@
                         type="file"
                         name="arquivo"
                         id="arquivo"
-                        accept=".pdf,.png,application/pdf,image/png"
+                        accept=".pdf,.png,.docx,application/pdf,image/png,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                         aria-describedby="ajuda-arquivo resumo-arquivo"
                         required
                     >
-                    <p class="ajuda-conversor" id="ajuda-arquivo">Aceita PDF ou PNG. Limite de 15 MB por arquivo.</p>
+                    <p class="ajuda-conversor" id="ajuda-arquivo">Aceita PDF, PNG ou Word .docx. Limite de 15 MB por arquivo.</p>
                     <p class="resumo-arquivo" id="resumo-arquivo" aria-live="polite">Nenhum arquivo escolhido.</p>
                     <p class="erro-campo-conversor" id="erro-validacao-navegador" role="alert" hidden></p>
                 </div>

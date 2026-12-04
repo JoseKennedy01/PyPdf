@@ -26,7 +26,7 @@
         <header class="conversor__cabecalho">
             <p class="conversor__etiqueta">Conversão de documentos</p>
             <h1 id="titulo-conversor">Converter arquivo</h1>
-            <p>Escolha o tipo de conversão e envie um arquivo PDF ou PNG.</p>
+            <p>Escolha o tipo de conversão e envie um arquivo PDF, PNG ou Word.</p>
         </header>
 
         {% if formulario.non_field_errors %}
@@ -69,12 +69,23 @@
                     <option value="png_para_pdf" {% if formulario.tipo_conversao.value == 'png_para_pdf' or request.GET.tipo_conversao == 'png_para_pdf' %}selected{% endif %}>
                         PNG para PDF
                     </option>
+                    <option value="pdf_para_word" {% if formulario.tipo_conversao.value == 'pdf_para_word' or request.GET.tipo_conversao == 'pdf_para_word' %}selected{% endif %}>PDF para Word</option>
+                    <option value="word_para_pdf" {% if formulario.tipo_conversao.value == 'word_para_pdf' or request.GET.tipo_conversao == 'word_para_pdf' %}selected{% endif %}>Word para PDF</option>
                 </select>
                 {% if formulario.tipo_conversao.errors %}
                     <div class="erro-campo-conversor" id="erro-tipo-conversao">
                         {{ formulario.tipo_conversao.errors }}
                     </div>
                 {% endif %}
+            </div>
+
+            <div class="campo-conversor" id="campo-modo-pdf-word" {% if request.GET.tipo_conversao != 'pdf_para_word' and formulario.tipo_conversao.value != 'pdf_para_word' %}hidden{% endif %}>
+                <label for="modo_pdf_word">Resultado de PDF para Word</label>
+                <select name="modo_pdf_word" id="modo_pdf_word">
+                    <option value="preservar_visual" {% if formulario.modo_pdf_word.value != 'texto_editavel' and request.GET.modo_pdf_word != 'texto_editavel' %}selected{% endif %}>Preservar aparência (páginas como imagem)</option>
+                    <option value="texto_editavel" {% if formulario.modo_pdf_word.value == 'texto_editavel' or request.GET.modo_pdf_word == 'texto_editavel' %}selected{% endif %}>Extrair texto editável (layout aproximado)</option>
+                </select>
+                <p class="ajuda-conversor">A opção visual mantém cores, fontes e posicionamento; o texto dentro das páginas não poderá ser editado.</p>
             </div>
 
             <div class="campo-conversor">
@@ -84,13 +95,13 @@
                     type="file"
                     name="{{ formulario.arquivo.html_name }}"
                     id="{{ formulario.arquivo.id_for_label }}"
-                    accept=".pdf,.png,application/pdf,image/png"
+                    accept=".pdf,.png,.docx,application/pdf,image/png,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                     aria-describedby="ajuda-arquivo resumo-arquivo{% if formulario.arquivo.errors %} erro-arquivo{% endif %}"
                     {% if formulario.arquivo.errors %}aria-invalid="true"{% endif %}
                     required
                 >
                 <p class="ajuda-conversor" id="ajuda-arquivo">
-                    Aceita PDF ou PNG. Limite de 15 MB por arquivo.
+                    Aceita PDF, PNG ou Word .docx. Limite de 15 MB por arquivo.
                 </p>
                 <p class="resumo-arquivo" id="resumo-arquivo" aria-live="polite">
                     Nenhum arquivo escolhido.
@@ -119,8 +130,9 @@
             <h2 id="titulo-resultado-esperado">Como o resultado será entregue</h2>
             <p>
                 O navegador inicia o download quando a conversão termina. Um PDF de uma página gera um PNG;
-                PDFs com várias páginas geram um ZIP com uma imagem por página; um PNG gera um PDF de uma página.
+                PDFs com várias páginas geram um ZIP de imagens. PDF para Word pode preservar cada página como imagem ou extrair texto editável com layout aproximado. Word para PDF usa o renderizador de DOCX do projeto.
             </p>
+            <p>PDF escaneado pode ser preservado como imagem, mas não oferece texto editável sem OCR. Word para PDF respeita melhor a paginação e o alinhamento, mas o desenho das fontes pode variar; elementos não suportados interrompem a conversão em vez de gerar um arquivo incompleto.</p>
         </aside>
     </section>
 {% endblock %}

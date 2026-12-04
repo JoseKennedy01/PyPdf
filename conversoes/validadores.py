@@ -1,4 +1,5 @@
 import warnings
+import zipfile
 
 from django.conf import settings
 from PIL import Image, UnidentifiedImageError
@@ -38,6 +39,24 @@ def validar_arquivo(arquivo, tipo_esperado):
         except (UnidentifiedImageError, OSError, Image.DecompressionBombError,
                 Image.DecompressionBombWarning) as erro:
             raise ErroArquivo('A imagem PNG está inválida ou é grande demais para processar.') from erro
+        finally:
+            arquivo.seek(0)
+        return
+
+    if tipo_esperado == 'docx':
+        if extensao != 'docx':
+            raise ErroArquivo('Selecione um documento do Word com extensão .docx.')
+        try:
+            with zipfile.ZipFile(arquivo) as pacote:
+                membros = pacote.infolist()
+                tamanho_descompactado = sum(membro.file_size for membro in membros)
+                if (len(membros) > 5000 or tamanho_descompactado > 100 * 1024 * 1024
+                        or 'word/document.xml' not in pacote.namelist() or pacote.testzip() is not None):
+                    raise ErroArquivo('O documento do Word está incompleto ou inválido.')
+        except ErroArquivo:
+            raise
+        except (zipfile.BadZipFile, OSError, NotImplementedError, RuntimeError) as erro:
+            raise ErroArquivo('O documento do Word está inválido.') from erro
         finally:
             arquivo.seek(0)
         return
