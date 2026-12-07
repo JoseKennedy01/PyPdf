@@ -11,6 +11,8 @@ Este documento define como os templates de Thiago se conectam às rotas criadas 
 | `contas:entrar` | `/contas/entrar/` | Público | Login |
 | `contas:sair` | `/contas/sair/` | Autenticado, somente POST | Encerrar sessão |
 | `conversoes:conversor` | `/conversor/` | GET público; POST autenticado | Exibir o conversor e executar conversões |
+| `conversoes:editor_word` | `/editor-word/` | Autenticado | Carregar e editar texto básico de DOCX |
+| `conversoes:exportar_word_editado` | `/editor-word/exportar/` | POST autenticado | Receber JSON editado e devolver DOCX |
 
 Nos templates, preferir `{% url 'contas:entrar' %}` e os demais nomes de rota em vez de escrever caminhos fixos.
 
@@ -42,7 +44,7 @@ Nos templates, preferir `{% url 'contas:entrar' %}` e os demais nomes de rota em
 - Destino: `conversoes:conversor`.
 - Atributo necessário: `enctype="multipart/form-data"`.
 - Campos: `tipo_conversao` e `arquivo`.
-- Valores aceitos em `tipo_conversao`: `pdf_para_png` e `png_para_pdf`.
+- Valores aceitos em `tipo_conversao`: `pdf_para_png`, `png_para_pdf`, `pdf_para_word` e `word_para_pdf`. Para `pdf_para_word`, o campo opcional `modo_pdf_word` aceita `preservar_visual` ou `texto_editavel`; se omitido, o padrão é `preservar_visual`.
 - O formulário deve incluir `{% csrf_token %}`.
 - Erros ficam em `formulario`.
 - A validação no navegador é apenas conveniência; o servidor repete as validações.
@@ -53,13 +55,15 @@ Nos templates, preferir `{% url 'contas:entrar' %}` e os demais nomes de rota em
 
 ## Downloads e limites
 
-- PDF com uma página: resposta baixa um PNG.
-- PDF com 2 a 15 páginas: resposta baixa um ZIP com uma imagem PNG por página.
-- PDF com mais de 15 páginas: rejeitado com erro no campo `arquivo`.
+- PDF com uma página em `pdf_para_png`: resposta baixa um PNG.
+- PDF com 2 a 15 páginas em `pdf_para_png`: resposta baixa um ZIP com uma imagem PNG por página.
+- PDF com mais de 15 páginas: rejeitado nas conversões PDF que aplicam esse limite.
 - PNG válido: resposta baixa um PDF de uma página.
-- Limite por arquivo: 15 MB.
+- PDF para Word: baixa um DOCX visual (páginas como imagens) ou com texto extraído, conforme `modo_pdf_word`.
+- DOCX para PDF: baixa um PDF; conteúdo não suportado pelo renderizador é recusado com mensagem de erro.
+- Limite por arquivo: 15 MiB.
 - PDF protegido por senha: rejeitado.
-- As respostas de conversão são downloads; não há resposta JSON nem endpoint AJAX nesta etapa.
+- As respostas das conversões são downloads; não há endpoint AJAX para conversão nesta etapa. A exportação do documento editado pelo editor Word é uma rota autenticada que recebe JSON e devolve DOCX.
 
 ## Responsabilidades
 

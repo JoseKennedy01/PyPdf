@@ -2,7 +2,7 @@
 
 ## Objetivo e situação
 
-Esta arquitetura foi aprovada por Kennedy e Thiago e orienta o primeiro Back-end do MVP. A interface de Thiago será integrada por Pull Request separado.
+Esta arquitetura foi aprovada por Kennedy e Thiago e orienta o monólito Django atual. A interface e o acesso público ao conversor já estão integrados à `main`; este documento descreve o estado observado em 06/12/2026.
 
 ## Recomendação
 
@@ -46,4 +46,4 @@ Referência: [personalização do usuário no Django](https://docs.djangoproject
 
 ## Limites
 
-Hospedagem, banco de produção, fila e provedor de e-mail seguem em aberto. O protótipo usa SQLite, limita cada arquivo a 15 MB, PDFs a 15 páginas, cada página a 25 milhões de pixels e renderiza a 150 DPI. Esses limites devem ser avaliados com amostras e recursos reais antes da implantação.
+Hospedagem, banco de produção, fila e provedor de e-mail seguem em aberto. O protótipo usa SQLite, limita cada arquivo a 15 MiB e PDFs a 15 páginas; páginas ficam limitadas a 25 milhões de pixels. PDF → PNG usa 150 DPI; o modo visual PDF → Word usa até 300 DPI adaptativo. Esses limites devem ser avaliados com amostras e recursos reais antes da implantação.
