@@ -11,7 +11,11 @@
     --cor-acento: #f27d61;
     --cor-foco: #ae4e22;
     --cor-superficie-suave: #f0f0ff;
-    --largura-conteudo: 60rem;
+    --cor-azul-suave: #eaf3ff;
+    --cor-verde: #177b70;
+    --cor-verde-suave: #e8f6f2;
+    --sombra-cartao: 0 0.6rem 1.8rem rgb(35 54 86 / 7%);
+    --largura-conteudo: 68rem;
     --raio-borda: 0.75rem;
 }
 
@@ -137,6 +141,13 @@ a:focus-visible {
     text-decoration: underline;
 }
 
+.navegacao a[aria-current="page"] {
+    color: var(--cor-primaria-hover);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.45rem;
+}
+
 .navegacao__formulario {
     display: flex;
     margin: 0;
@@ -166,7 +177,7 @@ a:focus-visible {
 }
 
 .inicio {
-    width: min(100%, 52rem);
+    width: min(100%, 68rem);
     margin-inline: auto;
     display: grid;
     gap: clamp(2rem, 6vw, 4rem);
@@ -180,10 +191,10 @@ a:focus-visible {
     gap: 1rem;
     overflow: hidden;
     padding: clamp(1.5rem, 6vw, 3.5rem);
-    background: linear-gradient(125deg, #f0efff 0%, #e9f8f5 58%, #fff0e9 100%);
+    background: linear-gradient(120deg, #eef2ff 0%, #edf7fb 58%, #fff3ee 100%);
     border: 1px solid var(--cor-borda);
     border-radius: 1.5rem;
-    box-shadow: 0 1.2rem 3rem rgb(49 46 112 / 9%);
+    box-shadow: 0 1rem 2.5rem rgb(35 54 86 / 8%);
 }
 
 .inicio__etiqueta {
@@ -247,7 +258,7 @@ a:focus-visible {
 
 .inicio__botao--principal:hover {
     color: #ffffff;
-    background: #063d39;
+    background: var(--cor-primaria);
 }
 
 .inicio__botao--secundario {
@@ -263,6 +274,85 @@ a:focus-visible {
 .inicio__recursos {
     display: grid;
     gap: 1rem;
+}
+
+.inicio__grupo-titulo {
+    margin: 0.8rem 0 -0.35rem;
+    color: var(--cor-texto);
+    font-size: 1.05rem;
+    letter-spacing: -0.01em;
+}
+
+.inicio__busca {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.4rem;
+    max-width: 34rem;
+}
+
+.inicio__busca label {
+    font-size: 0.92rem;
+    font-weight: 650;
+}
+
+.inicio__busca input {
+    min-height: 2.9rem;
+    padding: 0.65rem 0.8rem;
+    color: var(--cor-texto);
+    background: var(--cor-superficie);
+    border: 1px solid #aab7c5;
+    border-radius: 0.5rem;
+    font: inherit;
+}
+
+.inicio__busca input:focus-visible {
+    border-color: var(--cor-primaria);
+    outline: 3px solid rgb(86 82 201 / 24%);
+    outline-offset: 1px;
+}
+
+.inicio__resultado-busca {
+    min-height: 1.4em;
+    margin: 0;
+    color: var(--cor-texto-secundario);
+    font-size: 0.88rem;
+}
+
+.inicio__informacoes {
+    display: grid;
+    gap: 1rem;
+    padding: clamp(1.25rem, 4vw, 2rem);
+    background: var(--cor-superficie);
+    border: 1px solid var(--cor-borda);
+    border-radius: 1rem;
+}
+
+.inicio__informacoes h2 {
+    margin: 0;
+    font-size: clamp(1.4rem, 4vw, 2rem);
+}
+
+.inicio__informacoes > div > p:last-child,
+.inicio__informacoes details p {
+    margin: 0.55rem 0 0;
+    color: var(--cor-texto-secundario);
+}
+
+.inicio__informacoes details {
+    padding-block-start: 0.9rem;
+    border-block-start: 1px solid var(--cor-borda);
+}
+
+.inicio__informacoes summary {
+    color: var(--cor-texto);
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.inicio__informacoes summary:focus-visible {
+    outline: 3px solid var(--cor-foco);
+    outline-offset: 3px;
+    border-radius: 0.2rem;
 }
 
 .inicio__secao-cabecalho {
@@ -312,7 +402,7 @@ a:focus-visible {
     background: var(--cor-superficie);
     border: 1px solid var(--cor-borda);
     border-radius: 1rem;
-    box-shadow: 0 0.6rem 1.8rem rgb(49 46 112 / 5%);
+    box-shadow: var(--sombra-cartao);
     transition: transform 160ms ease, box-shadow 160ms ease;
 }
 
@@ -326,7 +416,7 @@ a:focus-visible {
 }
 
 .inicio__recurso--png {
-    border-block-start: 4px solid #31a895;
+    border-block-start: 4px solid var(--cor-verde);
 }
 
 .inicio__icone {
@@ -343,8 +433,8 @@ a:focus-visible {
 }
 
 .inicio__recurso--png .inicio__icone {
-    color: #176f66;
-    background: #e5f7f2;
+    color: #145f57;
+    background: var(--cor-verde-suave);
 }
 
 .inicio__recurso h3 {
@@ -383,7 +473,7 @@ a:focus-visible {
     justify-content: space-between;
     gap: 1.5rem;
     padding: clamp(1.25rem, 4vw, 2rem);
-    background: linear-gradient(125deg, #eef2ff, #edfaf7);
+    background: linear-gradient(110deg, var(--cor-azul-suave), #eff8f5);
     border: 1px solid #d9e2f2;
     border-radius: 1rem;
 }
@@ -489,10 +579,10 @@ a:focus-visible {
 
 .inicio__conversor {
     padding: clamp(1.25rem, 4vw, 2rem);
-    background: linear-gradient(135deg, #ffffff, #f1f1ff 72%, #edfaf7);
+    background: var(--cor-superficie);
     border: 1px solid #d7d7f3;
     border-radius: 1.25rem;
-    box-shadow: 0 1rem 2.5rem rgb(49 46 112 / 8%);
+    box-shadow: 0 0.8rem 2rem rgb(35 54 86 / 8%);
 }
 
 .inicio__conversor .conversor__cabecalho h2 {

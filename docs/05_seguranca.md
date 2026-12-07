@@ -6,29 +6,22 @@ Todo arquivo recebido é entrada não confiável. Extensão, nome, MIME informad
 
 ## Controles implementados e recomendações restantes
 
-O Back-end permite GET público do conversor, mas verifica autenticação antes de validar ou chamar um serviço em POST. Destinos de retorno após login e cadastro são limitados a caminhos locais seguros. O tipo de conversão é preservado apenas quando corresponde a uma opção do MVP; nenhum arquivo é guardado na sessão. A proteção CSRF continua ativa.
+O conversor aceita GET e POST sem cadastro e mantém a proteção CSRF. O formulário do servidor valida extensão, conteúdo e limites antes do serviço. O editor DOCX exige autenticação. Nenhum arquivo é guardado na sessão; o resultado sai como download direto.
 
-### Controles presentes no código
+Os controles ainda necessários antes da implantação incluem limite de corpo no proxy, timeout e isolamento do processamento, concorrência, limpeza de temporários após falhas e configuração segura de produção.
 
-- Autenticação antes do POST de conversão e proteção CSRF.
-- Validação de extensão e conteúdo para PDF, PNG e DOCX; limite de 15 MiB por arquivo.
-- Limite de 15 páginas para as conversões PDF que o implementam e limite de pixels para renderização/imagem.
-- Recusa de PDFs protegidos por senha nos fluxos de conversão PDF.
-- Validação do pacote DOCX: estrutura ZIP, quantidade de membros e tamanho descompactado.
-- Saídas temporárias; DOCX → PDF usa pasta temporária e timeout configurado.
-- Destinos de retorno após autenticação limitados a caminhos locais seguros.
-
-### Recomendações antes da implantação
-
-Os controles locais não substituem limites do servidor nem isolamento. Antes de abrir o serviço em produção, configurar limite do corpo no proxy, isolamento e limites de CPU/memória/tempo para todos os conversores, concorrência e rate limit, limpeza de temporários após falhas, monitoramento e configuração segura do Django. PDF → PNG pode gerar arquivos de saída grandes: medir e definir limite agregado para ZIP. A implementação local ainda não tem benchmark de produção.
-
-1. Limitar o corpo da requisição no servidor/proxy; a validação de 15 MiB no Django não substitui esse limite.
-2. Executar todos os conversores com timeout, permissões mínimas e isolamento sem rede em serviço público.
-3. Limitar e medir CPU, memória, tempo e concorrência; definir rate limit.
-4. Definir limite agregado de saída para ZIPs e testar arquivos próximos aos limites.
-5. Verificar limpeza após falhas e estabelecer rotina para resíduos órfãos.
-6. Não registrar conteúdo, senha de PDF, token, nome original ou caminhos privados.
-7. Em produção, manter DEBUG desativado, segredos em variáveis de ambiente e revisar HTTPS e cookies seguros.
+1. Manter proteção CSRF e validar cada upload antes de processar. Por ser público, o endpoint também precisa de limite de frequência por IP e controle de concorrência antes da implantação.
+2. Limitar o corpo da requisição no servidor/proxy e validar até 15 MB por arquivo no Django. Os limites de memória internos não substituem o limite do servidor web.
+3. Verificar extensão permitida, assinatura real e capacidade de abrir o documento. Não confiar em content_type enviado pelo cliente.
+4. Processar uploads em blocos quando adequado, evitando carregá-los integralmente na memória.
+5. Gerar nomes internos aleatórios; nunca usar nome enviado pelo usuário como caminho.
+6. Processar fora de diretórios públicos/estáticos e sem permissão de execução.
+7. Limitar páginas, pixels/DPI, CPU, memória, tempo e concorrência. Determinar valores por medição antes do lançamento.
+8. Executar conversores com timeout, permissões mínimas e, em serviço público, isolamento sem rede e volume limitado.
+9. Responder o download na mesma requisição que processa o arquivo; não expor arquivos em mídia pública. Se o projeto adicionar histórico, proteger cada download pela conta proprietária.
+10. Excluir entradas/saídas temporárias e manter rotina para arquivos órfãos após falhas.
+11. Não registrar conteúdo, senha de PDF, token, nome original ou caminhos privados.
+12. Em produção, manter DEBUG desativado, segredos em variáveis de ambiente e revisar HTTPS e cookies seguros.
 
 Django recomenda limitar o corpo do upload no servidor web e alerta que não há validação universal que torne qualquer arquivo seguro. [Segurança de uploads no Django](https://docs.djangoproject.com/en/6.1/topics/security/#user-uploaded-content). Ler uploads em blocos evita picos de memória. [Uploads no Django](https://docs.djangoproject.com/en/6.1/ref/files/uploads/).
 
@@ -65,6 +58,6 @@ Recomenda-se não guardar documentos permanentemente. Manter cada conversão em 
 
 - Número máximo de páginas, DPI, tempo e concorrência.
 - Prazo de download e hospedagem.
-- Forma de rate limit do serviço.
+- Rate limit por IP e controle de concorrência ainda não implementados; necessários antes de abrir conversões a tráfego público.
 - Verificação antivírus adicional, a reavaliar antes de abrir ao público.
 - O isolamento tem de ser validado no servidor real; desenvolvimento local não representa essa proteção.

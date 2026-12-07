@@ -10,7 +10,7 @@ Django cuida de autenticação, sessão, CSRF, rotas, formulários e respostas. 
 Cadastro com nome/e-mail/senha, login/logout e modelo de usuário. O e-mail único é configurado antes da primeira migração. Django auth cuida do hashing e da sessão.
 
 ### conversoes
-Formulários de upload, autenticação da conversão, validadores e serviços PDF → PNG, PNG → PDF, PDF → DOCX e DOCX → PDF. O editor permite carregar e exportar texto básico em DOCX. Resultados são respostas de download; mensagens de validação são exibidas no formulário.
+Formulários de upload, autorização, validadores e serviços PDF ↔ PNG e PDF ↔ DOCX, com download direto e mensagens seguras. O editor DOCX exporta um arquivo novo com texto e estilos básicos.
 
 ## Separação de responsabilidades
 
@@ -42,4 +42,4 @@ Referências: [autenticação Django](https://docs.djangoproject.com/en/6.1/topi
 
 ## Respostas e implantação
 
-O conversor permite GET público e exige autenticação e CSRF no POST. Tentativas anônimas são redirecionadas ao login com o tipo de conversão permitido preservado; o arquivo não é enviado nem guardado para retomada. O resultado é entregue como download na mesma resposta, sem histórico persistente. Exceções de arquivo são convertidas em mensagens seguras. `runserver` é somente para desenvolvimento; produção depende de servidor WSGI/ASGI, banco, proxy, limites de requisição e hospedagem a escolher.
+O conversor permite GET e POST públicos, com CSRF obrigatório no POST. O editor DOCX exige autenticação. O resultado é entregue como download direto na mesma resposta, sem endpoint ou histórico persistente. Exceções viram mensagens seguras, sem traceback ao usuário. `runserver` é somente para desenvolvimento; produção depende de servidor WSGI/ASGI, banco, proxy e hospedagem a escolher.

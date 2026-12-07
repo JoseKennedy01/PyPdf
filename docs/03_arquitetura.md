@@ -26,13 +26,12 @@ A lógica de processamento deve ficar em serviços separados das views. Assim, u
 
 ## Fluxo recomendado
 
-1. Visitante abre o GET do conversor e escolhe localmente o tipo e o arquivo.
-2. A interface leva o visitante ao login sem enviar o arquivo; após autenticar, o tipo é preservado e o arquivo é escolhido novamente.
-3. Django exige sessão autenticada e CSRF no POST de conversão.
-4. Validador verifica tamanho, extensão, assinatura real e possibilidade de abrir o documento.
-5. Serviço converte usando saídas temporárias que não são servidas como mídia pública.
-6. A aplicação retorna o resultado como download direto; não mantém histórico do arquivo.
-7. A resposta fecha a saída temporária ao concluir o download; política de limpeza após falhas e retenção em produção permanece pendente.
+1. Visitante abre o conversor, seleciona o tipo e o arquivo.
+2. Django exige CSRF no POST, mas não exige uma sessão para conversões gratuitas.
+3. Validador verifica tamanho, extensão, assinatura real e possibilidade de abrir o documento.
+4. Serviço converte usando saídas temporárias que não são servidas como mídia pública.
+5. A aplicação retorna o resultado como download direto; não mantém histórico do arquivo.
+6. O editor DOCX exige sessão autenticada. A resposta fecha a saída temporária ao concluir o download; política de limpeza após falhas e retenção em produção permanece pendente.
 
 ## Processamento
 

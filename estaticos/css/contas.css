@@ -3,10 +3,10 @@
     width: min(100%, 30rem);
     margin-inline: auto;
     padding: 1.5rem;
-    background: linear-gradient(145deg, #ffffff, #f8f7ff);
+    background: var(--cor-superficie);
     border: 1px solid var(--cor-borda);
     border-radius: 1.25rem;
-    box-shadow: 0 1rem 2.5rem rgb(49 46 112 / 8%);
+    box-shadow: 0 0.8rem 2rem rgb(35 54 86 / 8%);
 }
 
 .autenticacao__cabecalho {
@@ -112,7 +112,7 @@
     min-height: 2.9rem;
     padding: 0.7rem 1rem;
     color: #ffffff;
-    background: linear-gradient(110deg, var(--cor-primaria-hover), #6259d6);
+    background: var(--cor-primaria-hover);
     border: 0;
     border-radius: 0.5rem;
     font: inherit;
@@ -123,7 +123,7 @@
 }
 
 .botao-conta:hover {
-    filter: brightness(1.06);
+    background: var(--cor-primaria);
     transform: translateY(-1px);
     box-shadow: 0 0.75rem 1.2rem rgb(64 60 169 / 23%);
 }

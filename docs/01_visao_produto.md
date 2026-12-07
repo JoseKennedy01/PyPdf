@@ -8,7 +8,7 @@ O desenvolvimento será feito com Python e Django no back-end e HTML, CSS e Java
 
 A aplicação é destinada a pessoas que precisam converter documentos, como estudantes e usuários domésticos ou profissionais.
 
-Visitantes podem conhecer e abrir o conversor sem cadastro. Executar uma conversão exige cadastro e login; não haverá processamento anônimo no MVP.
+Visitantes podem conhecer e usar as conversões gratuitas sem cadastro. O editor DOCX exige login. Não há histórico de arquivos no MVP.
 
 No MVP, o cadastro solicita nome, e-mail e senha. O login utiliza e-mail e senha. A confirmação de e-mail e a recuperação de senha ainda serão avaliadas para versões futuras.
 
@@ -22,24 +22,30 @@ No MVP, o cadastro solicita nome, e-mail e senha. O login utiliza e-mail e senha
 
 ## 4. Escopo do MVP
 
-O MVP atual inclui:
+O MVP implementado inclui:
 
-- Cadastro e login obrigatórios para executar conversões.
-- Página inicial e GET do conversor acessíveis a visitantes; POST protegido por autenticação e CSRF.
-- Conversão de PDF para PNG e de PNG para PDF.
-- Conversão de PDF para DOCX em modo visual (páginas como imagens) ou extração de texto editável aproximada.
-- Conversão de DOCX para PDF, recusando conteúdo que o renderizador não suporta.
-- Edição básica de títulos, parágrafos e texto de tabelas em DOCX, sem armazenamento permanente.
-- Limite de 15 MiB por arquivo, máximo de 15 páginas para PDFs e limite de pixels por página.
-- Uma imagem PNG independente por página; download em ZIP para PDFs multipágina.
-- Recusa de PDFs protegidos por senha e mensagens compreensíveis para erros de arquivo/conversão.
+- Cadastro e login para acessar o editor DOCX.
+- Página inicial, conversor e envio de conversões acessíveis a visitantes; CSRF continua obrigatório.
+- PDF → PNG/JPG e PNG/JPG → PDF.
+- PDF → DOCX em modo visual ou extração de texto aproximada.
+- DOCX → PDF com recusa de elementos não suportados.
+- Editor DOCX básico para texto, títulos, listas e tabelas convertidas em texto.
+- Limite de 15 MB por arquivo enviado.
+- PDF limitado a 15 páginas e 25 milhões de pixels por página na renderização.
+- Uma imagem PNG por página; PDF com várias páginas retorna ZIP.
+- Recusa inicial de PDFs protegidos por senha.
+- Mensagens compreensíveis quando o arquivo for inválido ou a conversão falhar.
+
+O editor DOCX não preserva imagens, comentários, colunas ou formatação avançada. O projeto não possui histórico nem armazenamento permanente de documentos.
 
 ## 5. Escopo futuro
 
-Permanecem fora do MVP atual:
+Ainda não implementados:
 
 - Conversões entre PDF e Excel (`.xlsx`).
+- Conversões entre PDF e PowerPoint (`.pptx`).
 - OCR para PDFs digitalizados.
+- Organização, compressão, edição e assinatura de PDF.
 - Bloqueio e desbloqueio de PDFs com senha.
 - Confirmação de e-mail, recuperação de senha e outras funções que venham a ser aprovadas.
 
@@ -62,4 +68,4 @@ PDF para Word é uma conversão de melhor esforço. O modo visual mantém a apar
 
 ## 8. Estado do produto
 
-O Back-end atual implementa autenticação, acesso público à interface do conversor com execução autenticada, conversões PDF/PNG e PDF/Word e edição básica de DOCX. Excel, OCR e bloqueio/desbloqueio de PDF permanecem fora do MVP.
+O projeto implementa cadastro/login, conversões públicas PDF ↔ PNG/JPG e PDF ↔ DOCX, além de edição básica de DOCX protegida por conta. O editor não preserva imagens nem formatação avançada. O MVP não possui histórico, OCR, conversão para Excel/PowerPoint ou ferramentas de organização e edição de PDF. A preparação para produção permanece pendente.

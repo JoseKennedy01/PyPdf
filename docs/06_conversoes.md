@@ -4,7 +4,9 @@
 
 Aprovado:
 - PDF → PNG.
+- PDF → JPG.
 - PNG → PDF.
+- JPG → PDF.
 - PDF → Word (DOCX), com modo visual ou texto extraído.
 - Word (DOCX) → PDF com o renderizador Oxi em modo estrito.
 - Editor de texto para DOCX, com exportação de uma nova cópia.
@@ -21,7 +23,9 @@ As conversões e o editor estão integrados ao front-end e ao back-end do projet
 | Operação | Entrada e resultado | Tratamento | Recomendação de protótipo |
 |---|---|---|---|
 | PDF → PNG | PDF sem senha até 15 MB e 15 páginas; uma imagem por página | PNG direto para uma página; ZIP para várias | pypdfium2, 150 DPI, máximo de 25 milhões de pixels por página |
+| PDF → JPG | PDF sem senha até 15 MB e 15 páginas; uma imagem por página | JPG direto para uma página; ZIP para várias | pypdfium2 + Pillow, 150 DPI, qualidade JPG 90, máximo de 25 milhões de pixels por página |
 | PNG → PDF | Um PNG até 15 MB e 25 milhões de pixels; PDF de uma página | Pillow grava imagem RGB em PDF | Pillow |
+| JPG → PDF | Um JPG até 15 MB e 25 milhões de pixels; PDF de uma página | Pillow grava imagem RGB em PDF | Pillow |
 | PDF → DOCX | PDF; página como imagem ou texto editável | Modo visual renderiza uma imagem de alta resolução por página; modo texto extrai texto selecionável com layout aproximado | pypdfium2 + python-docx; pdfplumber para modo editável |
 | DOCX → PDF | DOCX para PDF | Oxi converte em modo estrito; conteúdo não suportado interrompe o fluxo em vez de gerar arquivo parcial. Fontes alternativas podem mudar os desenhos dos glifos | Pacote Python `oxidocs` (núcleo Oxi MPL-2.0, em beta) |
 | PDF → XLSX (futuro) | PDF com tabelas para planilha | Scans exigem OCR; conferir células | Camelot + openpyxl; pdfplumber alternativa |
@@ -31,15 +35,16 @@ As conversões e o editor estão integrados ao front-end e ao back-end do projet
 ## Regras para as saídas do MVP
 
 - Cada página PDF gera exatamente um PNG.
-- PDF de uma página retorna PNG direto; PDF com várias páginas retorna ZIP.
-- PNG gera PDF de uma página no MVP.
+- Cada página PDF gera exatamente um JPG quando essa opção é escolhida.
+- PDF de uma página retorna a imagem escolhida diretamente; PDF com várias páginas retorna ZIP.
+- PNG/JPG gera PDF de uma página no MVP.
 - ZIP tem nomes neutros controlados pela aplicação, sem pastas enviadas pelo usuário.
 - Arquivo inválido ou resultado parcial nunca é apresentado como sucesso.
 - PDF com senha é recusado.
 
 ## Qualidade
 
-PDF → PNG é renderização, não extração de texto. DPI alto melhora definição, mas aumenta CPU, memória e saída. O protótipo usa 150 DPI e 15 páginas; esses valores devem ser medidos com amostras e ajustados antes de aprovação pública.
+PDF → PNG/JPG é renderização, não extração de texto. DPI alto melhora definição, mas aumenta CPU, memória e saída. O protótipo usa 150 DPI e 15 páginas; JPG usa qualidade 90. Esses valores devem ser medidos com amostras e ajustados antes de aprovação pública.
 
 PDF → Word/Excel varia com o documento. PDFs com texto selecionável são necessários para a extração atual; scans exigem OCR. Não prometer layout idêntico; validar com amostras e permitir revisão manual.
 
@@ -50,7 +55,7 @@ O pacote `oxidocs` inclui o mecanismo de conversão dentro do ambiente virtual; 
 ## Casos para testes futuros
 
 - PDF de 1 página e várias páginas.
-- PNG válido com diferentes dimensões e modos de cor.
+- PNG/JPG válidos com diferentes dimensões e modos de cor.
 - Arquivos vazios, truncados, corrompidos, protegidos e extensão falsa.
 - Abaixo, no limite e acima de 15 MB.
 - Timeout, falha parcial e conversor ausente.

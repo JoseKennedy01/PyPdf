@@ -36,7 +36,7 @@ O Django solicitará e-mail, nome e senha. A administração fica em `/admin/`.
 .\.venv\Scripts\python.exe manage.py test contas conversoes
 ```
 
-A experiência pública do conversor e o retorno seguro após login/cadastro estão integrados à `main`. O GET `/conversor/` é público; o POST exige autenticação e CSRF. As dependências de conversão instaladas estão fixadas em `requirements.txt`. A suíte atual tem 23 testes automatizados; consulte [estratégia de testes](09_testes.md) para cobertura e lacunas conhecidas.
+O código atual inclui início e conversor públicos, autenticação para o editor, seis operações de conversão e editor DOCX básico. GET e POST `/conversor/` são públicos e protegidos por CSRF/validação de arquivos. As conversões retornam o resultado diretamente como download. Isso descreve o checkout local e não confirma o estado de outras branches ou da `main`.
 
 ## Limites iniciais do MVP
 
@@ -48,8 +48,19 @@ A experiência pública do conversor e o retorno seguro após login/cadastro est
 
 Os limites de páginas e pixels são configurações de protótipo, não uma garantia de capacidade de produção. Devem ser reavaliados com medições e hospedagem definidas.
 
-## Configuração segura
+## Configuração por ambiente
 
-Não reutilizar segredo local em produção; não versionar `.env`, tokens ou senhas; `DEBUG` deve ficar ativo somente localmente; revisar `ALLOWED_HOSTS`, HTTPS e cookies antes da implantação.
+O modo local usa `DEBUG=true` e a chave de desenvolvimento apenas quando `DJANGO_DEBUG` não foi definido. Em produção, defina uma chave secreta própria; o Django recusa iniciar com `DJANGO_DEBUG=false` sem `DJANGO_SECRET_KEY`.
+
+Variáveis disponíveis:
+
+- `DJANGO_DEBUG`: `true` somente em desenvolvimento; use `false` em produção.
+- `DJANGO_SECRET_KEY`: segredo forte e exclusivo da implantação.
+- `DJANGO_ALLOWED_HOSTS`: hosts separados por vírgula, sem esquema, por exemplo `pypdf.exemplo.com`.
+- `DJANGO_CSRF_TRUSTED_ORIGINS`: origens confiáveis com esquema, por exemplo `https://pypdf.exemplo.com`.
+
+Com `DJANGO_DEBUG=false`, cookies de sessão/CSRF ficam seguros e o redirecionamento HTTPS é ativado. O servidor ou proxy de produção precisa servir HTTPS corretamente. `STATIC_ROOT` está configurado para `collectstatic`; o modo de servir arquivos estáticos ainda depende da hospedagem escolhida.
+
+Não versionar `.env`, tokens ou senhas. Antes de publicar, revisar também proxy para limites de corpo, rate limit, concorrência, banco de produção, e-mail e limpeza de arquivos temporários.
 
 Referência: [checklist de implantação do Django](https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/).

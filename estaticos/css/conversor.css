@@ -31,10 +31,10 @@
 .formulario-conversor,
 .resultado-esperado {
     padding: 1.25rem;
-    background: linear-gradient(145deg, #ffffff, #fafaff);
+    background: var(--cor-superficie);
     border: 1px solid var(--cor-borda);
     border-radius: 1rem;
-    box-shadow: 0 1rem 2.5rem rgb(49 46 112 / 7%);
+    box-shadow: 0 0.8rem 2rem rgb(35 54 86 / 7%);
 }
 
 .formulario-conversor {
@@ -83,8 +83,8 @@
 .entrada-arquivo {
     min-height: auto;
     padding: 0.85rem;
-    background: #f7f7ff;
-    border: 1px dashed #aaa8d9;
+    background: #f5f8ff;
+    border: 1px dashed #8f9bc3;
 }
 
 .entrada-arquivo::file-selector-button {
@@ -161,7 +161,7 @@
     min-height: 3rem;
     padding: 0.75rem 1rem;
     color: #ffffff;
-    background: linear-gradient(110deg, var(--cor-primaria-hover), #6259d6);
+    background: var(--cor-primaria-hover);
     border: 0;
     border-radius: 0.5rem;
     font: inherit;
@@ -172,7 +172,7 @@
 }
 
 .botao-conversor:hover {
-    filter: brightness(1.06);
+    background: var(--cor-primaria);
     transform: translateY(-1px);
     box-shadow: 0 0.75rem 1.2rem rgb(64 60 169 / 23%);
 }

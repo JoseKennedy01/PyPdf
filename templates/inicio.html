@@ -9,8 +9,8 @@
 
 {% block navegacao %}
     <a href="{% url 'conversoes:pagina_inicial' %}" aria-current="page">Início</a>
+    <a href="{% url 'conversoes:conversor' %}">Conversor</a>
     {% if user.is_authenticated %}
-        <a href="{% url 'conversoes:conversor' %}">Conversor</a>
         <a href="{% url 'conversoes:editor_word' %}">Editor Word</a>
         <form class="navegacao__formulario" method="post" action="{% url 'contas:sair' %}">
             {% csrf_token %}
@@ -29,8 +29,7 @@
                 <p class="inicio__etiqueta"><span aria-hidden="true">✦</span> Conversão simples e direta</p>
                 <h1 id="titulo-inicio">Seus arquivos, prontos para o próximo passo.</h1>
                 <p class="inicio__descricao">
-                    Converta entre PDF, PNG e Word, ou edite o texto de um documento DOCX. Explore as opções
-                    sem criar uma conta; o login será solicitado ao iniciar uma conversão ou abrir o editor.
+                    Converta entre PDF, PNG, JPG e Word sem cadastro, ou entre na sua conta para editar um documento DOCX.
                 </p>
                 <div class="inicio__acoes">
                     <a class="inicio__botao inicio__botao--principal" href="#iniciar-conversao">
@@ -61,7 +60,13 @@
                 </div>
                 <p>Estas são as operações implementadas no MVP.</p>
             </div>
-            <div class="inicio__grade-recursos">
+            <div class="inicio__busca">
+                <label for="busca-ferramentas">Encontrar uma ferramenta</label>
+                <input id="busca-ferramentas" type="search" placeholder="Ex.: PDF para Word" autocomplete="off" aria-describedby="resultado-busca-ferramentas">
+                <p id="resultado-busca-ferramentas" class="inicio__resultado-busca" aria-live="polite">Seis ferramentas disponíveis.</p>
+            </div>
+            <h3 class="inicio__grupo-titulo">PDF e imagens</h3>
+            <div class="inicio__grade-recursos" data-grupo-ferramentas>
                 <article class="inicio__recurso inicio__recurso--pdf">
                     <span class="inicio__icone" aria-hidden="true">PDF</span>
                     <div>
@@ -69,6 +74,11 @@
                         <p>Uma imagem por página. PDFs com várias páginas são entregues em um arquivo ZIP.</p>
                     </div>
                     <a href="?tipo_conversao=pdf_para_png#iniciar-conversao" aria-label="Escolher conversão de PDF para PNG">Experimentar <span aria-hidden="true">→</span></a>
+                </article>
+                <article class="inicio__recurso inicio__recurso--pdf">
+                    <span class="inicio__icone" aria-hidden="true">PDF</span>
+                    <div><h3>PDF para JPG</h3><p>Uma imagem JPG por página; PDFs com várias páginas são entregues em ZIP.</p></div>
+                    <a href="?tipo_conversao=pdf_para_jpg#iniciar-conversao" aria-label="Escolher conversão de PDF para JPG">Experimentar <span aria-hidden="true">→</span></a>
                 </article>
                 <article class="inicio__recurso inicio__recurso--png">
                     <span class="inicio__icone" aria-hidden="true">PNG</span>
@@ -78,6 +88,14 @@
                     </div>
                     <a href="?tipo_conversao=png_para_pdf#iniciar-conversao" aria-label="Escolher conversão de PNG para PDF">Experimentar <span aria-hidden="true">→</span></a>
                 </article>
+                <article class="inicio__recurso inicio__recurso--png">
+                    <span class="inicio__icone" aria-hidden="true">JPG</span>
+                    <div><h3>JPG para PDF</h3><p>Converta uma imagem JPG válida em um PDF de uma página.</p></div>
+                    <a href="?tipo_conversao=jpg_para_pdf#iniciar-conversao" aria-label="Escolher conversão de JPG para PDF">Experimentar <span aria-hidden="true">→</span></a>
+                </article>
+            </div>
+            <h3 class="inicio__grupo-titulo">Documentos Word</h3>
+            <div class="inicio__grade-recursos" data-grupo-ferramentas>
                 <article class="inicio__recurso inicio__recurso--pdf">
                     <span class="inicio__icone" aria-hidden="true">PDF</span>
                     <div><h3>PDF para Word</h3><p>Escolha preservar a aparência das páginas ou extrair texto editável com layout aproximado.</p></div>
@@ -89,7 +107,27 @@
                     <a href="?tipo_conversao=word_para_pdf#iniciar-conversao" aria-label="Escolher conversão de Word para PDF">Experimentar <span aria-hidden="true">→</span></a>
                 </article>
             </div>
-            <p class="inicio__limite-produto">Na opção visual, PDF→Word mantém cada página como imagem. Na opção editável, o layout pode mudar. PDF escaneado não gera texto editável sem OCR.</p>
+            <p class="inicio__limite-produto">PDF→Word pode preservar páginas como imagens ou extrair texto com layout aproximado. PDFs escaneados não geram texto editável sem OCR. O limite atual para PDFs é de 15 páginas; todos os arquivos têm limite de 15 MB.</p>
+        </section>
+
+        <section class="inicio__informacoes" aria-labelledby="titulo-informacoes">
+            <div>
+                <p class="inicio__sobretitulo">Antes de começar</p>
+                <h2 id="titulo-informacoes">Simples de usar, com limites claros</h2>
+                <p>As conversões são processadas para download direto. O MVP não mantém histórico de arquivos. O tamanho máximo é 15 MB e PDFs podem ter até 15 páginas.</p>
+            </div>
+            <details>
+                <summary>Preciso criar uma conta para converter?</summary>
+                <p>Não. As seis conversões disponíveis podem ser usadas sem cadastro. O editor Word exige uma conta.</p>
+            </details>
+            <details>
+                <summary>O PDF para Word mantém o mesmo layout?</summary>
+                <p>O modo visual mantém as páginas como imagens, então o texto não fica editável. A extração editável reorganiza o conteúdo e pode alterar o layout. PDFs escaneados precisam de OCR, que ainda não está disponível.</p>
+            </details>
+            <details>
+                <summary>O PyPdf guarda meus arquivos?</summary>
+                <p>O MVP não tem histórico nem armazenamento de documentos na conta. O resultado é enviado diretamente para download durante a conversão.</p>
+            </details>
         </section>
 
         <section class="inicio__editor" aria-labelledby="titulo-editor-word">
@@ -105,7 +143,7 @@
             <header class="conversor__cabecalho">
                 <p class="conversor__etiqueta">Sem cadastro para explorar</p>
                 <h2 id="titulo-conversor">Prepare sua conversão</h2>
-                <p>Escolha uma operação e um arquivo. O login só será pedido quando você iniciar a conversão.</p>
+                <p>Escolha uma operação e um arquivo para converter gratuitamente, sem cadastro.</p>
             </header>
 
             <form
@@ -114,9 +152,6 @@
                 method="post"
                 action="{% url 'conversoes:conversor' %}"
                 enctype="multipart/form-data"
-                data-autenticado="{{ user.is_authenticated|yesno:'true,false' }}"
-                data-url-login="{% url 'contas:entrar' %}"
-                data-url-conversor="{% url 'conversoes:conversor' %}"
             >
                 {% csrf_token %}
 
@@ -124,10 +159,16 @@
                     <label for="tipo_conversao">Tipo de conversão</label>
                     <select name="tipo_conversao" id="tipo_conversao" required>
                         <option value="">Selecione uma opção</option>
-                        <option value="pdf_para_png" {% if request.GET.tipo_conversao == 'pdf_para_png' %}selected{% endif %}>PDF para PNG</option>
-                        <option value="png_para_pdf" {% if request.GET.tipo_conversao == 'png_para_pdf' %}selected{% endif %}>PNG para PDF</option>
-                        <option value="pdf_para_word" {% if request.GET.tipo_conversao == 'pdf_para_word' %}selected{% endif %}>PDF para Word</option>
-                        <option value="word_para_pdf" {% if request.GET.tipo_conversao == 'word_para_pdf' %}selected{% endif %}>Word para PDF</option>
+                        <optgroup label="PDF e imagens">
+                            <option value="pdf_para_png" {% if request.GET.tipo_conversao == 'pdf_para_png' %}selected{% endif %}>PDF para PNG</option>
+                            <option value="pdf_para_jpg" {% if request.GET.tipo_conversao == 'pdf_para_jpg' %}selected{% endif %}>PDF para JPG</option>
+                            <option value="png_para_pdf" {% if request.GET.tipo_conversao == 'png_para_pdf' %}selected{% endif %}>PNG para PDF</option>
+                            <option value="jpg_para_pdf" {% if request.GET.tipo_conversao == 'jpg_para_pdf' %}selected{% endif %}>JPG para PDF</option>
+                        </optgroup>
+                        <optgroup label="Documentos Word">
+                            <option value="pdf_para_word" {% if request.GET.tipo_conversao == 'pdf_para_word' %}selected{% endif %}>PDF para Word</option>
+                            <option value="word_para_pdf" {% if request.GET.tipo_conversao == 'word_para_pdf' %}selected{% endif %}>Word para PDF</option>
+                        </optgroup>
                     </select>
                 </div>
 
@@ -147,11 +188,11 @@
                         type="file"
                         name="arquivo"
                         id="arquivo"
-                        accept=".pdf,.png,.docx,application/pdf,image/png,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                        accept=".pdf,.png,.jpg,.jpeg,.docx,application/pdf,image/png,image/jpeg,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                         aria-describedby="ajuda-arquivo resumo-arquivo"
                         required
                     >
-                    <p class="ajuda-conversor" id="ajuda-arquivo">Aceita PDF, PNG ou Word .docx. Limite de 15 MB por arquivo.</p>
+                    <p class="ajuda-conversor" id="ajuda-arquivo">Aceita PDF, PNG ou Word .docx. Limite de 15 MB por arquivo; PDFs podem ter até 15 páginas.</p>
                     <p class="resumo-arquivo" id="resumo-arquivo" aria-live="polite">Nenhum arquivo escolhido.</p>
                     <p class="erro-campo-conversor" id="erro-validacao-navegador" role="alert" hidden></p>
                 </div>
@@ -160,7 +201,7 @@
                     O servidor confere o tamanho e o conteúdo do arquivo antes de converter.
                 </p>
                 <button class="botao-conversor" type="submit">
-                    {% if user.is_authenticated %}Converter arquivo{% else %}Entrar para converter{% endif %}
+                    Converter arquivo
                 </button>
                 <p class="estado-processamento" id="estado-processamento" role="status" aria-live="polite" hidden></p>
             </form>
@@ -171,7 +212,7 @@
             <h2 id="titulo-passos">Três passos, sem surpresas</h2>
             <ol>
                 <li><span>1</span><div><h3>Escolha o formato</h3><p>Selecione uma das conversões disponíveis.</p></div></li>
-                <li><span>2</span><div><h3>Envie o arquivo</h3><p>O limite atual é de 15 MB por arquivo.</p></div></li>
+                <li><span>2</span><div><h3>Envie o arquivo</h3><p>Arquivos até 15 MB; PDFs com até 15 páginas.</p></div></li>
                 <li><span>3</span><div><h3>Baixe o resultado</h3><p>O navegador inicia o download quando o processamento termina.</p></div></li>
             </ol>
         </section>
