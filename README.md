@@ -4,7 +4,7 @@ Aplicação web de conversão de documentos com Python e Django.
 
 > **Status:** MVP local com conversões gratuitas acessíveis sem cadastro e editor básico de DOCX protegido por conta. Há configuração de segurança por ambiente, mas rate limit, infraestrutura e demais itens de implantação ainda impedem a publicação pública.
 
-## MVP aprovado
+## Funcionalidades integradas
 
 - Cadastro com nome, e-mail único e senha; login por e-mail e senha.
 - Visitantes podem explorar e executar conversões gratuitas sem cadastro; o editor DOCX exige conta.
@@ -24,6 +24,7 @@ Aplicação web de conversão de documentos com Python e Django.
 - OCR para PDFs digitalizados.
 - Organização, compressão, edição e assinatura de PDF.
 - Bloqueio e desbloqueio de PDF com senha.
+- Confirmação de e-mail e recuperação de senha.
 
 PDF para Word editável é de melhor esforço; o modo visual mantém páginas como imagens e não permite editar o texto nelas.
 
@@ -57,7 +58,7 @@ Kennedy conduz o projeto com participação no front-end e back-end. Thiago part
 
 ## Segurança
 
-Uploads são entrada não confiável. O Back-end confere extensão, assinatura/formato e tamanho, bloqueia PDFs protegidos, limita PDFs a 15 páginas e renderiza em área temporária de memória/disco para download. Isso ainda precisa de revisão antes de uma implantação pública. Não envie credenciais, `.env`, documentos privados ou resultados ao repositório público.
+Uploads são entrada não confiável. O Back-end valida formato e limite de 15 MiB, recusa PDFs protegidos por senha e limita PDFs a 15 páginas e 25 milhões de pixels por página nas conversões aplicáveis. Os resultados são temporários e entregues para download. Antes de uma implantação pública ainda será necessário configurar limites no servidor, isolamento, concorrência e monitoramento. Não envie credenciais, `.env`, documentos privados ou resultados ao repositório público.
 
 ## Execução
 

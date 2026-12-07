@@ -47,15 +47,16 @@ Ainda não implementados:
 - OCR para PDFs digitalizados.
 - Organização, compressão, edição e assinatura de PDF.
 - Bloqueio e desbloqueio de PDFs com senha.
-- Outras funções de gerenciamento e conversão de documentos que venham a ser aprovadas.
+- Confirmação de e-mail, recuperação de senha e outras funções que venham a ser aprovadas.
 
-PDF para Word será tratado como uma conversão de melhor esforço. Não será prometida reprodução perfeita do layout.
+PDF para Word é uma conversão de melhor esforço. O modo visual mantém a aparência como imagem, sem texto editável; a extração editável não promete reproduzir o layout original.
 
+## 6. Limitações conhecidas
 ## 6. Limitações conhecidas
 
 - PDFs danificados, vazios, protegidos por senha ou incompatíveis poderão ser recusados.
 - A qualidade de conversão dependerá do arquivo de origem e das ferramentas selecionadas.
-- O limite de 15 MB não garante que todos os documentos dentro desse tamanho possam ser processados: o protótipo também limita PDF a 15 páginas e cada página a 25 milhões de pixels, renderizada em 150 DPI.
+- O limite de 15 MiB não garante que todos os documentos dentro desse tamanho possam ser processados: o protótipo também limita PDF a 15 páginas e cada página a 25 milhões de pixels, renderizada em 150 DPI.
 - A política de retenção de resultados em uma implantação pública ainda será definida.
 
 ## 7. Decisões ainda pendentes

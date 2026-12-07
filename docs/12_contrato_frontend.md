@@ -63,7 +63,7 @@ Nos templates, preferir `{% url 'contas:entrar' %}` e os demais nomes de rota em
 - JPG válido (`.jpg` ou `.jpeg`): resposta baixa um PDF de uma página.
 - Limite por arquivo: 15 MB.
 - PDF protegido por senha: rejeitado.
-- As respostas de conversão são downloads; não há resposta JSON nem endpoint AJAX nesta etapa.
+- As respostas das conversões são downloads; não há endpoint AJAX para conversão nesta etapa. A exportação do documento editado pelo editor Word é uma rota autenticada que recebe JSON e devolve DOCX.
 
 ## Responsabilidades
 

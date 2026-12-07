@@ -18,7 +18,7 @@ Upload anônimo/autenticado, CSRF, chamada ao serviço, download e limpeza.
 PDF sintético de uma e várias páginas, PNG válido, formato inválido, arquivo protegido e conferência da quantidade/formato da saída.
 
 ### Segurança
-Extensão falsa, arquivos vazios/corrompidos, nome com caminho/Unicode, limite 15 MB, timeout, acesso de outra conta, logs e limites de recursos.
+Extensão falsa, arquivos vazios/corrompidos, nome com caminho/Unicode, limite 15 MiB, timeout, acesso de outra conta, logs e limites de recursos.
 
 ### Desempenho
 Medir tempo e memória para combinações representativas de páginas e resolução. Separar upload, conversão e download, registrar ambiente e não generalizar benchmark local para hospedagem.

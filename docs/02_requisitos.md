@@ -1,8 +1,6 @@
 ## 1. Finalidade
 
-Este documento registra o que o PyPdf deverá fazer no MVP e quais condições deverá respeitar. Os requisitos servirão como referência durante o desenvolvimento e permitirão criar testes que verifiquem o comportamento esperado.
-
-Os requisitos descrevem funcionalidades planejadas. Eles não significam que elas já estejam implementadas.
+Este documento registra os requisitos aprovados e o comportamento atual do MVP. As funcionalidades descritas foram comparadas com a implementação em 06/12/2026; lacunas de cobertura de testes continuam identificadas separadamente.
 
 ## 2. Requisitos funcionais
 
@@ -34,7 +32,7 @@ O suporte a várias imagens em uma única conversão e a ordenação dessas imag
 
 ### RF-06 — Aplicar limite de tamanho
 
-Cada arquivo enviado deverá respeitar o limite inicial de 15 MB. Arquivos maiores deverão ser recusados com uma mensagem clara. PDFs também estão limitados inicialmente a 15 páginas e páginas de até 25 milhões de pixels, renderizadas em 150 DPI.
+Cada arquivo enviado deverá respeitar o limite inicial de 15 MiB (15 × 1024 × 1024 bytes). PDFs também estão limitados a 15 páginas e páginas de até 25 milhões de pixels; PDF → PNG usa 150 DPI e PDF → Word visual usa até 300 DPI adaptativo.
 
 ### RF-07 — Recusar PDF protegido por senha
 
@@ -50,9 +48,15 @@ A mensagem não deverá apresentar dados técnicos sensíveis nem expor detalhes
 
 ### RF-09 — Disponibilizar o resultado
 
-Após uma conversão concluída, a aplicação deverá permitir que o usuário baixe o resultado correspondente: PNG, ZIP de imagens ou PDF, conforme a operação.
+Após uma conversão concluída, a aplicação deverá permitir baixar o resultado correspondente: PNG, ZIP de imagens, PDF ou DOCX, conforme a operação. Os arquivos são temporários e entregues pela própria resposta; o sistema não mantém histórico de documentos.
 
-A forma e o prazo de armazenamento dos arquivos ainda serão definidos na meta de segurança e gerenciamento de arquivos.
+### RF-10 — Converter PDF e Word
+
+A aplicação deverá oferecer PDF → DOCX em modo visual (páginas como imagens) ou extração de texto editável aproximada. DOCX → PDF deverá recusar conteúdo não suportado pelo renderizador em vez de produzir resultado parcial. Ambas as conversões estão sujeitas ao limite de tamanho e de páginas aplicável. A fidelidade do layout não é garantida.
+
+### RF-11 — Editar texto básico de DOCX
+
+Usuários autenticados poderão carregar um DOCX e exportar uma cópia com títulos, parágrafos e texto de tabelas editados. O editor não preserva imagens nem toda a formatação do arquivo original; o documento não é salvo permanentemente na conta.
 
 ## 3. Requisitos não funcionais
 
@@ -68,7 +72,7 @@ O back-end deverá validar arquivos enviados e aplicar medidas contra conteúdo 
 
 ### RNF-03 — Limite de recursos
 
-O sistema deverá aplicar no servidor o limite de 15 MB, o limite inicial de 15 páginas por PDF e a dimensão máxima de imagem estabelecida para o protótipo. Tempo, memória e concorrência de produção ainda exigem medição.
+O sistema deverá aplicar no servidor o limite de 15 MiB, o limite inicial de 15 páginas por PDF e a dimensão máxima de imagem estabelecida para o protótipo. Tempo, memória e concorrência de produção ainda exigem medição.
 
 ### RNF-04 — Clareza de uso
 
@@ -115,6 +119,9 @@ O MVP será considerado funcional quando os testes confirmarem que:
 8. Arquivos vazios, inválidos ou corrompidos não geram um resultado apresentado como válido.
 9. Um PDF protegido por senha é recusado no MVP.
 10. Uma falha de conversão não expõe informações internas do servidor.
+11. PDF → DOCX oferece modos visual e de texto extraído com suas limitações documentadas.
+12. DOCX → PDF recusa conteúdo não suportado em vez de gerar saída parcial.
+13. O editor Word exporta uma cópia DOCX sem salvar permanentemente o original.
 
 ## 7. Relação com testes futuros
 
