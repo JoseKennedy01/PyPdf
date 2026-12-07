@@ -2,34 +2,36 @@
 
 Aplicação web de conversão de documentos com Python e Django.
 
-> **Status:** base inicial do Back-end e primeiras telas foram integradas à `main`. A experiência pública do conversor e o retorno após autenticação estão sendo desenvolvidos em branches separadas.
+> **Status:** autenticação, conversões PDF/PNG e PDF/Word, editor básico de DOCX e fluxo público de acesso ao conversor estão integrados à `main`. A execução de conversões exige login.
 
-## MVP aprovado
+## Funcionalidades integradas
 
 - Cadastro com nome, e-mail único e senha; login por e-mail e senha.
 - Visitantes podem abrir o conversor; executar conversões exige autenticação.
-- PDF para PNG: uma imagem por página; ZIP quando houver várias.
+- PDF para PNG: uma imagem por página; ZIP quando houver várias (máximo de 15 páginas).
 - PNG para PDF.
-- Limite de 15 MB por arquivo e 15 páginas por PDF.
-- PDFs protegidos por senha são recusados.
+- PDF para Word (DOCX), em modo visual ou extração de texto aproximada.
+- Word (DOCX) para PDF; o conversor recusa conteúdo não suportado.
+- Edição básica de títulos, parágrafos e texto de tabelas em DOCX.
+- Limite de 15 MiB por arquivo; PDFs protegidos por senha são recusados.
+
+PDF para Word é de melhor esforço: o modo visual preserva aparência como imagens, e o modo editável extrai texto sem garantir o layout original. O editor DOCX não preserva imagens nem formatação avançada.
 
 ## Escopo futuro
 
-- PDF ↔ Word (DOCX).
-- PDF ↔ Excel (XLSX).
+- Conversões PDF ↔ Excel (XLSX).
 - OCR para PDFs digitalizados.
 - Bloqueio e desbloqueio de PDF com senha.
+- Confirmação de e-mail e recuperação de senha.
 
-PDF para Word será de melhor esforço, sem promessa de fidelidade exata.
-
-## Tecnologias planejadas
+## Tecnologias
 
 - Python 3.14 e Django 6.1 no servidor.
 - HTML, CSS e JavaScript na interface.
 - Git e GitHub Desktop.
-- pypdfium2 para PDF → PNG.
-- Pillow para PNG → PDF.
-- Outras conversões e OCR serão avaliados conforme [decisões técnicas](docs/04_decisoes_tecnicas.md).
+- pypdfium2 para renderização de PDF e geração de PNG.
+- Pillow para validação de imagens e PNG → PDF.
+- pdfplumber e python-docx para PDF/DOCX; oxidocs para DOCX → PDF.
 
 O repositório usa MIT. As dependências estão fixadas em `requirements.txt`; os avisos de licença de pypdfium2 e dos binários incluídos deverão ser preservados na distribuição.
 
@@ -54,7 +56,7 @@ Kennedy conduz o projeto com participação no front-end e back-end. Thiago part
 
 ## Segurança
 
-Uploads são entrada não confiável. O Back-end confere extensão, assinatura/formato e tamanho, bloqueia PDFs protegidos, limita PDFs a 15 páginas e renderiza em área temporária de memória/disco para download. Isso ainda precisa de revisão antes de uma implantação pública. Não envie credenciais, `.env`, documentos privados ou resultados ao repositório público.
+Uploads são entrada não confiável. O Back-end valida formato e limite de 15 MiB, recusa PDFs protegidos por senha e limita PDFs a 15 páginas e 25 milhões de pixels por página nas conversões aplicáveis. Os resultados são temporários e entregues para download. Antes de uma implantação pública ainda será necessário configurar limites no servidor, isolamento, concorrência e monitoramento. Não envie credenciais, `.env`, documentos privados ou resultados ao repositório público.
 
 ## Execução
 

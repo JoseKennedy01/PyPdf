@@ -18,7 +18,7 @@ Upload autenticado, bloqueio sem login, CSRF, chamada ao serviço, download e li
 PDF sintético de uma e várias páginas, PNG válido, formato inválido, arquivo protegido e conferência da quantidade/formato da saída.
 
 ### Segurança
-Extensão falsa, arquivos vazios/corrompidos, nome com caminho/Unicode, limite 15 MB, timeout, acesso de outra conta, logs e limites de recursos.
+Extensão falsa, arquivos vazios/corrompidos, nome com caminho/Unicode, limite 15 MiB, timeout, acesso de outra conta, logs e limites de recursos.
 
 ### Desempenho
 Medir tempo e memória para combinações representativas de páginas e resolução. Separar upload, conversão e download, registrar ambiente e não generalizar benchmark local para hospedagem.
@@ -29,4 +29,4 @@ Os testes iniciais ficam em `contas/tests.py` e `conversoes/tests.py`. Arquivos 
 
 ## Estado
 
-Estado em 01/12/2026: 23 testes automatizados cobrem a página inicial pública, usuários e hash de senha, cadastro/login/logout, GET público do conversor, bloqueio de POST anônimo, ausência de chamada ao serviço por visitante, CSRF, retorno local seguro, recusa de destino externo, preservação do tipo entre GET e POST, conversões PNG/PDF e ZIP multipágina, validação de extensão e limite de páginas. `manage.py check` e a verificação de migrações também passam. Ainda faltam amostras PDF protegidas, limite real de 15 MB, arquivos corrompidos e medições de desempenho. Os resultados locais não são benchmark de produção.
+Estado em 06/12/2026: foram executados 23 testes automatizados; todos passaram após corrigir imports ausentes usados no redirecionamento de visitantes ao login. A suíte cobre a página inicial pública, modelo de usuário e hash de senha, cadastro/login/logout, GET público, bloqueio de POST anônimo antes do serviço, CSRF, destinos locais seguros e recusa de destinos externos, preservação do tipo, conversões PNG/PDF, ZIP multipágina, extensão e limite de páginas. `manage.py check` e `makemigrations --check --dry-run` também passaram, sem migrações pendentes. Ainda faltam testes de limite de 15 MiB, arquivos corrompidos/protegidos e fluxos PDF/Word, além de medições de desempenho. Os resultados locais não são benchmark de produção.

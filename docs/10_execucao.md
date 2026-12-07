@@ -36,7 +36,7 @@ O Django solicitará e-mail, nome e senha. A administração fica em `/admin/`.
 .\.venv\Scripts\python.exe manage.py test contas conversoes
 ```
 
-As telas iniciais de início, autenticação e conversor estão integradas à `main`. O GET `/conversor/` é público; o POST exige autenticação. A nova experiência de visitantes e retorno após autenticação está sendo desenvolvida em branches separadas.
+A experiência pública do conversor e o retorno seguro após login/cadastro estão integrados à `main`. O GET `/conversor/` é público; o POST exige autenticação e CSRF. As dependências de conversão instaladas estão fixadas em `requirements.txt`. A suíte atual tem 23 testes automatizados; consulte [estratégia de testes](09_testes.md) para cobertura e lacunas conhecidas.
 
 ## Limites iniciais do MVP
 
