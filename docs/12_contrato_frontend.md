@@ -10,7 +10,7 @@ Este documento define como os templates de Thiago se conectam às rotas criadas 
 | `contas:cadastro` | `/contas/cadastro/` | Público | Cadastro |
 | `contas:entrar` | `/contas/entrar/` | Público | Login |
 | `contas:sair` | `/contas/sair/` | Autenticado, somente POST | Encerrar sessão |
-| `conversoes:conversor` | `/conversor/` | GET público; POST autenticado | Exibir o conversor e executar conversões |
+| `conversoes:conversor` | `/conversor/` | GET e POST públicos com CSRF | Exibir o conversor e executar conversões |
 
 Nos templates, preferir `{% url 'contas:entrar' %}` e os demais nomes de rota em vez de escrever caminhos fixos.
 
@@ -41,22 +41,26 @@ Nos templates, preferir `{% url 'contas:entrar' %}` e os demais nomes de rota em
 - Método: `POST`.
 - Destino: `conversoes:conversor`.
 - Atributo necessário: `enctype="multipart/form-data"`.
-- Campos: `tipo_conversao` e `arquivo`.
-- Valores aceitos em `tipo_conversao`: `pdf_para_png` e `png_para_pdf`.
+- Campos: `tipo_conversao`, `modo_pdf_word` (opcional) e `arquivo`.
+- Valores aceitos em `tipo_conversao`: `pdf_para_png`, `pdf_para_jpg`, `png_para_pdf`, `jpg_para_pdf`, `pdf_para_word` e `word_para_pdf`.
+- `modo_pdf_word` aceita `preservar_visual` ou `texto_editavel`; aplica-se a PDF → Word.
 - O formulário deve incluir `{% csrf_token %}`.
 - Erros ficam em `formulario`.
 - A validação no navegador é apenas conveniência; o servidor repete as validações.
 - GET `/conversor/` é público e aceita tipo inicial somente se `retomar=1` e o tipo pertencer ao MVP.
-- POST anônimo é interrompido antes de chamar qualquer conversor e redirecionado ao login.
-- Para levar o visitante ao login, a interface usa `next` com o caminho local do conversor, tipo permitido e `retomar=1`.
-- O arquivo nunca deve ser enviado antes da autenticação, guardado em sessão ou restaurado automaticamente. Deve ser selecionado novamente após o retorno.
+- Visitantes podem enviar conversões gratuitas sem criar conta; o formulário exige CSRF e o servidor valida arquivo, formato e limites.
+- O arquivo é processado para download direto e não é guardado na conta nem em histórico.
+- A rota do editor DOCX continua protegida por login.
 
 ## Downloads e limites
 
 - PDF com uma página: resposta baixa um PNG.
+- PDF com uma página em JPG: resposta baixa um JPG.
 - PDF com 2 a 15 páginas: resposta baixa um ZIP com uma imagem PNG por página.
+- PDF com 2 a 15 páginas em JPG: resposta baixa um ZIP com uma imagem JPG por página.
 - PDF com mais de 15 páginas: rejeitado com erro no campo `arquivo`.
 - PNG válido: resposta baixa um PDF de uma página.
+- JPG válido (`.jpg` ou `.jpeg`): resposta baixa um PDF de uma página.
 - Limite por arquivo: 15 MB.
 - PDF protegido por senha: rejeitado.
 - As respostas de conversão são downloads; não há resposta JSON nem endpoint AJAX nesta etapa.

@@ -12,7 +12,7 @@ Django documenta seu framework e integração com outros executores: [testes Dja
 Regras de tamanho/formato, nomes de saída, ZIP, mapeamento de erros e autorização de tarefas.
 
 ### Integração
-Upload autenticado, bloqueio sem login, CSRF, chamada ao serviço, download e limpeza.
+Upload anônimo/autenticado, CSRF, chamada ao serviço, download e limpeza.
 
 ### Conversão
 PDF sintético de uma e várias páginas, PNG válido, formato inválido, arquivo protegido e conferência da quantidade/formato da saída.
@@ -29,4 +29,4 @@ Os testes iniciais ficam em `contas/tests.py` e `conversoes/tests.py`. Arquivos 
 
 ## Estado
 
-Estado em 01/12/2026: 23 testes automatizados cobrem a página inicial pública, usuários e hash de senha, cadastro/login/logout, GET público do conversor, bloqueio de POST anônimo, ausência de chamada ao serviço por visitante, CSRF, retorno local seguro, recusa de destino externo, preservação do tipo entre GET e POST, conversões PNG/PDF e ZIP multipágina, validação de extensão e limite de páginas. `manage.py check` e a verificação de migrações também passam. Ainda faltam amostras PDF protegidas, limite real de 15 MB, arquivos corrompidos e medições de desempenho. Os resultados locais não são benchmark de produção.
+Em 06/12/2026, após a inclusão de PDF ↔ JPG, `manage.py test` executou 27 testes automatizados: todos passaram, e o system check do Django não apontou problemas. A suíte cobre a página inicial pública, usuários e hash de senha, cadastro/login/logout, GET e POST públicos do conversor, CSRF, validação de arquivo anônimo, downloads PDF ↔ PNG/JPG, ZIP multipágina, validação de extensão e limite de páginas. Ainda faltam amostras PDF protegidas, limite real de 15 MB, arquivos corrompidos, testes das conversões DOCX/editor, rate limit e medições de desempenho. Os resultados locais não são benchmark de produção.

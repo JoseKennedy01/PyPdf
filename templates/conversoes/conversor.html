@@ -36,21 +36,12 @@
             </div>
         {% endif %}
 
-        {% if request.GET.retomar == '1' and request.GET.tipo_conversao %}
-            <div class="aviso-retorno-conversor" role="status">
-                <strong>Login concluído.</strong> Mantivemos o tipo de conversão. Por segurança, selecione o arquivo novamente para continuar.
-            </div>
-        {% endif %}
-
         <form
             class="formulario-conversor"
             id="formulario-conversao"
             method="post"
             action="{% url 'conversoes:conversor' %}"
             enctype="multipart/form-data"
-            data-autenticado="{{ user.is_authenticated|yesno:'true,false' }}"
-            data-url-login="{% url 'contas:entrar' %}"
-            data-url-conversor="{% url 'conversoes:conversor' %}"
         >
             {% csrf_token %}
 
@@ -63,14 +54,16 @@
                     {% if formulario.tipo_conversao.errors %}aria-invalid="true" aria-describedby="erro-tipo-conversao"{% endif %}
                 >
                     <option value="">Selecione uma opção</option>
-                    <option value="pdf_para_png" {% if formulario.tipo_conversao.value == 'pdf_para_png' or request.GET.tipo_conversao == 'pdf_para_png' %}selected{% endif %}>
-                        PDF para PNG
-                    </option>
-                    <option value="png_para_pdf" {% if formulario.tipo_conversao.value == 'png_para_pdf' or request.GET.tipo_conversao == 'png_para_pdf' %}selected{% endif %}>
-                        PNG para PDF
-                    </option>
-                    <option value="pdf_para_word" {% if formulario.tipo_conversao.value == 'pdf_para_word' or request.GET.tipo_conversao == 'pdf_para_word' %}selected{% endif %}>PDF para Word</option>
-                    <option value="word_para_pdf" {% if formulario.tipo_conversao.value == 'word_para_pdf' or request.GET.tipo_conversao == 'word_para_pdf' %}selected{% endif %}>Word para PDF</option>
+                    <optgroup label="PDF e imagens">
+                        <option value="pdf_para_png" {% if formulario.tipo_conversao.value == 'pdf_para_png' or request.GET.tipo_conversao == 'pdf_para_png' %}selected{% endif %}>PDF para PNG</option>
+                        <option value="pdf_para_jpg" {% if formulario.tipo_conversao.value == 'pdf_para_jpg' or request.GET.tipo_conversao == 'pdf_para_jpg' %}selected{% endif %}>PDF para JPG</option>
+                        <option value="png_para_pdf" {% if formulario.tipo_conversao.value == 'png_para_pdf' or request.GET.tipo_conversao == 'png_para_pdf' %}selected{% endif %}>PNG para PDF</option>
+                        <option value="jpg_para_pdf" {% if formulario.tipo_conversao.value == 'jpg_para_pdf' or request.GET.tipo_conversao == 'jpg_para_pdf' %}selected{% endif %}>JPG para PDF</option>
+                    </optgroup>
+                    <optgroup label="Documentos Word">
+                        <option value="pdf_para_word" {% if formulario.tipo_conversao.value == 'pdf_para_word' or request.GET.tipo_conversao == 'pdf_para_word' %}selected{% endif %}>PDF para Word</option>
+                        <option value="word_para_pdf" {% if formulario.tipo_conversao.value == 'word_para_pdf' or request.GET.tipo_conversao == 'word_para_pdf' %}selected{% endif %}>Word para PDF</option>
+                    </optgroup>
                 </select>
                 {% if formulario.tipo_conversao.errors %}
                     <div class="erro-campo-conversor" id="erro-tipo-conversao">
@@ -95,13 +88,13 @@
                     type="file"
                     name="{{ formulario.arquivo.html_name }}"
                     id="{{ formulario.arquivo.id_for_label }}"
-                    accept=".pdf,.png,.docx,application/pdf,image/png,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                    accept=".pdf,.png,.jpg,.jpeg,.docx,application/pdf,image/png,image/jpeg,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                     aria-describedby="ajuda-arquivo resumo-arquivo{% if formulario.arquivo.errors %} erro-arquivo{% endif %}"
                     {% if formulario.arquivo.errors %}aria-invalid="true"{% endif %}
                     required
                 >
                 <p class="ajuda-conversor" id="ajuda-arquivo">
-                    Aceita PDF, PNG ou Word .docx. Limite de 15 MB por arquivo.
+                    Aceita PDF, PNG ou Word .docx. Limite de 15 MB por arquivo; PDFs podem ter até 15 páginas.
                 </p>
                 <p class="resumo-arquivo" id="resumo-arquivo" aria-live="polite">
                     Nenhum arquivo escolhido.
@@ -118,7 +111,7 @@
                 O navegador pode ajudar a conferir o arquivo, mas o servidor valida o tamanho e o conteúdo antes da conversão.
             </p>
 
-            <button class="botao-conversor" type="submit">Converter arquivo</button>
+            <button class="botao-conversor" type="submit">Converter arquivo gratuitamente</button>
 
             {# A META 05 liga este estado ao envio real do formulário. #}
             <p class="estado-processamento" id="estado-processamento" role="status" aria-live="polite" hidden>

@@ -43,6 +43,25 @@ def validar_arquivo(arquivo, tipo_esperado):
             arquivo.seek(0)
         return
 
+    if tipo_esperado == 'jpg':
+        if extensao not in {'jpg', 'jpeg'}:
+            raise ErroArquivo('Selecione uma imagem com extensão .jpg ou .jpeg.')
+        try:
+            with warnings.catch_warnings():
+                warnings.simplefilter('error', Image.DecompressionBombWarning)
+                with Image.open(arquivo) as imagem:
+                    if imagem.format != 'JPEG':
+                        raise ErroArquivo('O conteúdo do arquivo não é uma imagem JPG.')
+                    if imagem.width * imagem.height > settings.LIMITE_PIXELS_POR_PAGINA:
+                        raise ErroArquivo('A imagem JPG tem dimensões grandes demais para processar.')
+                    imagem.verify()
+        except (UnidentifiedImageError, OSError, Image.DecompressionBombError,
+                Image.DecompressionBombWarning) as erro:
+            raise ErroArquivo('A imagem JPG está inválida ou é grande demais para processar.') from erro
+        finally:
+            arquivo.seek(0)
+        return
+
     if tipo_esperado == 'docx':
         if extensao != 'docx':
             raise ErroArquivo('Selecione um documento do Word com extensão .docx.')

@@ -1,16 +1,17 @@
-from django.contrib.auth.decorators import login_required
 import json
 
+from django.contrib.auth.decorators import login_required
 from django.http import FileResponse, JsonResponse
 from django.shortcuts import render
 
-from contas.retornos import destino_conversor
 from .constantes import TIPOS_CONVERSAO_PERMITIDOS
 from .excecoes import ErroArquivo
 from .forms import FormularioConversao
 from .servicos.conversores import (
     carregar_blocos_word,
+    converter_jpg_para_pdf,
     converter_pdf_para_png,
+    converter_pdf_para_jpg,
     converter_pdf_para_word,
     converter_png_para_pdf,
     converter_word_para_pdf,
@@ -24,10 +25,6 @@ def pagina_inicial(request):
 
 
 def conversor(request):
-    if request.method == 'POST' and not request.user.is_authenticated:
-        destino = destino_conversor(request.POST.get('tipo_conversao'))
-        return redirect_to_login(destino, settings.LOGIN_URL)
-
     tipo_retomada = request.GET.get('tipo_conversao')
     retomar = request.GET.get('retomar') == '1'
     tipo_inicial = tipo_retomada if retomar and tipo_retomada in TIPOS_CONVERSAO_PERMITIDOS else None
@@ -44,8 +41,12 @@ def conversor(request):
         try:
             if tipo == 'pdf_para_png':
                 saida, nome, tipo_resposta = converter_pdf_para_png(arquivo)
+            elif tipo == 'pdf_para_jpg':
+                saida, nome, tipo_resposta = converter_pdf_para_jpg(arquivo)
             elif tipo == 'png_para_pdf':
                 saida, nome, tipo_resposta = converter_png_para_pdf(arquivo)
+            elif tipo == 'jpg_para_pdf':
+                saida, nome, tipo_resposta = converter_jpg_para_pdf(arquivo)
             elif tipo == 'pdf_para_word':
                 saida, nome, tipo_resposta = converter_pdf_para_word(
                     arquivo,

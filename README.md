@@ -2,34 +2,37 @@
 
 Aplicação web de conversão de documentos com Python e Django.
 
-> **Status:** base inicial do Back-end e primeiras telas foram integradas à `main`. A experiência pública do conversor e o retorno após autenticação estão sendo desenvolvidos em branches separadas.
+> **Status:** MVP local com conversões gratuitas acessíveis sem cadastro e editor básico de DOCX protegido por conta. Há configuração de segurança por ambiente, mas rate limit, infraestrutura e demais itens de implantação ainda impedem a publicação pública.
 
 ## MVP aprovado
 
 - Cadastro com nome, e-mail único e senha; login por e-mail e senha.
-- Visitantes podem abrir o conversor; executar conversões exige autenticação.
-- PDF para PNG: uma imagem por página; ZIP quando houver várias.
-- PNG para PDF.
+- Visitantes podem explorar e executar conversões gratuitas sem cadastro; o editor DOCX exige conta.
+- PDF para PNG ou JPG: uma imagem por página; ZIP quando houver várias.
+- PNG ou JPG para PDF (uma imagem por arquivo).
+- PDF para Word: preservação visual em imagens ou extração de texto com layout aproximado.
+- Word para PDF: renderização DOCX com recusa de elementos não suportados.
+- Editor DOCX básico para texto, títulos, listas e tabelas convertidas em texto.
 - Limite de 15 MB por arquivo e 15 páginas por PDF.
 - PDFs protegidos por senha são recusados.
+- Arquivos enviados não são guardados na conta; não há histórico nem colaboração em tempo real. As conversões retornam download direto.
 
 ## Escopo futuro
 
-- PDF ↔ Word (DOCX).
 - PDF ↔ Excel (XLSX).
+- PDF ↔ PowerPoint (PPTX).
 - OCR para PDFs digitalizados.
+- Organização, compressão, edição e assinatura de PDF.
 - Bloqueio e desbloqueio de PDF com senha.
 
-PDF para Word será de melhor esforço, sem promessa de fidelidade exata.
+PDF para Word editável é de melhor esforço; o modo visual mantém páginas como imagens e não permite editar o texto nelas.
 
-## Tecnologias planejadas
+## Tecnologias em uso
 
-- Python 3.14 e Django 6.1 no servidor.
+- Python no servidor; Django 6.1.3 e bibliotecas de processamento estão fixados em `requirements.txt`.
 - HTML, CSS e JavaScript na interface.
-- Git e GitHub Desktop.
-- pypdfium2 para PDF → PNG.
-- Pillow para PNG → PDF.
-- Outras conversões e OCR serão avaliados conforme [decisões técnicas](docs/04_decisoes_tecnicas.md).
+- pypdfium2 para renderização de PDF, Pillow para imagens, pdfplumber para extração de texto, python-docx para DOCX e oxidocs para DOCX → PDF.
+- As conversões atuais usam as bibliotecas descritas em [decisões técnicas](docs/04_decisoes_tecnicas.md); novas operações dependem de avaliação de qualidade, segurança e licença.
 
 O repositório usa MIT. As dependências estão fixadas em `requirements.txt`; os avisos de licença de pypdfium2 e dos binários incluídos deverão ser preservados na distribuição.
 

@@ -8,17 +8,19 @@ Nomes próprios do projeto serão em português quando possível, como estilos/p
 
 ## Páginas previstas
 
-- Início com operações do MVP.
+- Início com operações implementadas e explicação dos limites.
 - Cadastro com nome, e-mail e senha.
 - Login e logout.
-- Formulário PDF → PNG.
-- Formulário PNG → PDF.
-- Estado de processamento e link de download.
+- Conversor público com PDF → PNG/JPG, PNG/JPG → PDF, PDF → Word e Word → PDF; conversões gratuitas sem cadastro.
+- Editor de DOCX para texto, títulos, listas e tabelas convertidas em texto.
+- Mensagem de estado; a conversão retorna um download direto, sem página de resultado ou link intermediário.
 - Mensagens para formato, limite, senha e falha.
+
+O editor DOCX não preserva imagens, comentários, colunas ou formatação avançada. Não há upload para armazenamento permanente nem histórico de documentos.
 
 ## Experiência de envio
 
-- Mostrar formatos aceitos, limite 15 MB e limite de 15 páginas para PDF perto do campo.
+- Mostrar formatos aceitos e limite de 15 MB perto do campo. O limite de 15 páginas é validado no servidor, mas ainda não é exibido junto ao campo.
 - Uma operação por envio no MVP.
 - Permitir trocar o arquivo antes de enviar.
 - Validações no navegador servem para conveniência; o servidor sempre valida.

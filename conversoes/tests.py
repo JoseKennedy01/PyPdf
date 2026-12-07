@@ -1,7 +1,5 @@
 from io import BytesIO
 import zipfile
-from urllib.parse import parse_qs, urlsplit
-from unittest.mock import patch
 
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import Client, TestCase
@@ -9,7 +7,12 @@ from PIL import Image
 
 from .excecoes import ErroArquivo
 from .forms import FormularioConversao
-from .servicos.conversores import converter_pdf_para_png, converter_png_para_pdf
+from .servicos.conversores import (
+    converter_jpg_para_pdf,
+    converter_pdf_para_jpg,
+    converter_pdf_para_png,
+    converter_png_para_pdf,
+)
 
 
 def criar_pdf(quantidade_paginas=1):
@@ -32,8 +35,10 @@ class TestesConversoes(TestCase):
 
         self.assertEqual(resposta.status_code, 200)
         self.assertContains(resposta, 'id="formulario-conversao"')
-        self.assertContains(resposta, 'data-autenticado="false"')
-        self.assertContains(resposta, 'data-url-login="/contas/entrar/"')
+        self.assertContains(resposta, 'Converter arquivo')
+        self.assertContains(resposta, 'sem cadastro')
+        self.assertContains(resposta, 'PDF para JPG')
+        self.assertContains(resposta, 'JPG para PDF')
 
     def test_png_e_convertido_para_pdf(self):
         buffer = BytesIO()
@@ -47,6 +52,18 @@ class TestesConversoes(TestCase):
         self.assertTrue(saida.read(5).startswith(b'%PDF-'))
         saida.close()
 
+    def test_jpg_e_convertido_para_pdf(self):
+        buffer = BytesIO()
+        Image.new('RGB', (24, 24), 'white').save(buffer, format='JPEG')
+        arquivo = SimpleUploadedFile('imagem.jpeg', buffer.getvalue(), content_type='image/jpeg')
+
+        saida, nome, tipo = converter_jpg_para_pdf(arquivo)
+
+        self.assertEqual(nome, 'documento.pdf')
+        self.assertEqual(tipo, 'application/pdf')
+        self.assertEqual(saida.read(5), b'%PDF-')
+        saida.close()
+
     def test_pdf_de_uma_pagina_retorna_png(self):
         arquivo = SimpleUploadedFile('documento.pdf', criar_pdf(), content_type='application/pdf')
 
@@ -55,6 +72,53 @@ class TestesConversoes(TestCase):
         self.assertEqual(nome, 'pagina.png')
         self.assertEqual(tipo, 'image/png')
         self.assertEqual(saida.read(8), b'\x89PNG\r\n\x1a\n')
+        saida.close()
+
+    def test_pdf_de_uma_pagina_retorna_jpg(self):
+        arquivo = SimpleUploadedFile('documento.pdf', criar_pdf(), content_type='application/pdf')
+
+        saida, nome, tipo = converter_pdf_para_jpg(arquivo)
+
+        self.assertEqual(nome, 'pagina.jpg')
+        self.assertEqual(tipo, 'image/jpeg')
+        self.assertEqual(saida.read(3), b'\xff\xd8\xff')
+        saida.close()
+
+    def test_visitante_pode_converter_pdf_para_jpg(self):
+        arquivo = SimpleUploadedFile('documento.pdf', criar_pdf(), content_type='application/pdf')
+
+        resposta = self.client.post('/conversor/', {
+            'tipo_conversao': 'pdf_para_jpg',
+            'arquivo': arquivo,
+        })
+
+        self.assertEqual(resposta.status_code, 200)
+        self.assertEqual(resposta['Content-Type'], 'image/jpeg')
+        self.assertIn('pagina.jpg', resposta['Content-Disposition'])
+
+    def test_visitante_pode_converter_jpeg_para_pdf_sem_cadastro(self):
+        buffer = BytesIO()
+        Image.new('RGB', (24, 24), 'white').save(buffer, format='JPEG')
+        arquivo = SimpleUploadedFile('imagem.jpeg', buffer.getvalue(), content_type='image/jpeg')
+
+        resposta = self.client.post('/conversor/', {
+            'tipo_conversao': 'jpg_para_pdf',
+            'arquivo': arquivo,
+        })
+
+        self.assertEqual(resposta.status_code, 200)
+        self.assertEqual(resposta['Content-Type'], 'application/pdf')
+        self.assertIn('attachment;', resposta['Content-Disposition'])
+
+    def test_pdf_multiplas_paginas_retorna_zip_com_jpgs(self):
+        arquivo = SimpleUploadedFile('documento.pdf', criar_pdf(2), content_type='application/pdf')
+
+        saida, nome, tipo = converter_pdf_para_jpg(arquivo)
+
+        with zipfile.ZipFile(saida) as arquivo_zip:
+            self.assertEqual(arquivo_zip.namelist(), ['pagina_01.jpg', 'pagina_02.jpg'])
+        self.assertEqual(nome, 'paginas_jpg.zip')
+        self.assertEqual(tipo, 'application/zip')
         saida.close()
 
     def test_pdf_multiplas_paginas_retorna_zip_com_uma_imagem_por_pagina(self):
@@ -109,28 +173,30 @@ class TestesConversoes(TestCase):
         self.assertEqual(resposta_tipo_invalido.context['formulario']['tipo_conversao'].value(), None)
         self.assertEqual(resposta_sem_retomada.context['formulario']['tipo_conversao'].value(), None)
 
-    @patch('conversoes.views.converter_pdf_para_png')
-    def test_post_anonimo_nao_chama_servico_e_redireciona_com_tipo_valido(self, converter):
-        arquivo = SimpleUploadedFile('documento.pdf', b'%PDF-fake')
+    def test_visitante_consegue_converter_png_sem_cadastro(self):
+        buffer = BytesIO()
+        Image.new('RGB', (24, 24), 'white').save(buffer, format='PNG')
+        arquivo = SimpleUploadedFile('imagem.png', buffer.getvalue(), content_type='image/png')
+
         resposta = self.client.post('/conversor/', {
-            'tipo_conversao': 'pdf_para_png',
+            'tipo_conversao': 'png_para_pdf',
             'arquivo': arquivo,
         })
 
-        converter.assert_not_called()
-        self.assertEqual(resposta.status_code, 302)
-        self.assertNotIn('arquivo', self.client.session)
-        destino_login = urlsplit(resposta['Location'])
-        destino = parse_qs(destino_login.query)['next'][0]
-        self.assertEqual(destino, '/conversor/?tipo_conversao=pdf_para_png&retomar=1')
+        self.assertEqual(resposta.status_code, 200)
+        self.assertEqual(resposta['Content-Type'], 'application/pdf')
+        self.assertIn('attachment;', resposta['Content-Disposition'])
 
-    def test_post_anonimo_descarta_tipo_invalido(self):
+    def test_visitante_recebe_validacao_do_arquivo_sem_login(self):
+        arquivo = SimpleUploadedFile('imagem.png', b'invalido', content_type='image/png')
+
         resposta = self.client.post('/conversor/', {
-            'tipo_conversao': 'externo',
+            'tipo_conversao': 'png_para_pdf',
+            'arquivo': arquivo,
         })
 
-        destino = parse_qs(urlsplit(resposta['Location']).query)['next'][0]
-        self.assertEqual(destino, '/conversor/')
+        self.assertEqual(resposta.status_code, 200)
+        self.assertContains(resposta, 'imagem', status_code=200)
 
     def test_post_autenticado_continua_convertendo(self):
         from contas.models import Usuario
@@ -168,4 +234,4 @@ class TestesConversoes(TestCase):
             {'tipo_conversao': 'pdf_para_png'},
             HTTP_X_CSRFTOKEN=token,
         )
-        self.assertEqual(resposta_com_token.status_code, 302)
+        self.assertEqual(resposta_com_token.status_code, 200)

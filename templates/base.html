@@ -21,8 +21,8 @@
             <nav class="navegacao" aria-label="Navegação principal">
                 {% block navegacao %}
                     <a href="{% url 'conversoes:pagina_inicial' %}">Início</a>
+                    <a href="{% url 'conversoes:conversor' %}">Conversor</a>
                     {% if user.is_authenticated %}
-                        <a href="{% url 'conversoes:conversor' %}">Conversor</a>
                         <a href="{% url 'conversoes:editor_word' %}">Editor Word</a>
                         <form class="navegacao__formulario" method="post" action="{% url 'contas:sair' %}">
                             {% csrf_token %}

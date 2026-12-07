@@ -10,6 +10,36 @@
     const erroNavegador = document.getElementById("erro-validacao-navegador");
     const estadoProcessamento = document.getElementById("estado-processamento");
 
+    const buscaFerramentas = document.getElementById("busca-ferramentas");
+    const resultadoBuscaFerramentas = document.getElementById("resultado-busca-ferramentas");
+
+    if (buscaFerramentas && resultadoBuscaFerramentas) {
+        const cartoesFerramentas = [...document.querySelectorAll(".inicio__recurso")];
+        const gruposFerramentas = [...document.querySelectorAll("[data-grupo-ferramentas]")];
+        const titulosGrupos = [...document.querySelectorAll(".inicio__grupo-titulo")];
+
+        buscaFerramentas.addEventListener("input", () => {
+            const consulta = buscaFerramentas.value.trim().toLocaleLowerCase("pt-BR");
+            let quantidadeVisivel = 0;
+
+            for (const cartao of cartoesFerramentas) {
+                const corresponde = cartao.textContent.toLocaleLowerCase("pt-BR").includes(consulta);
+                cartao.hidden = !corresponde;
+                quantidadeVisivel += Number(corresponde);
+            }
+
+            for (let indice = 0; indice < gruposFerramentas.length; indice += 1) {
+                const grupoVisivel = [...gruposFerramentas[indice].children].some((cartao) => !cartao.hidden);
+                gruposFerramentas[indice].hidden = !grupoVisivel;
+                if (titulosGrupos[indice]) titulosGrupos[indice].hidden = !grupoVisivel;
+            }
+
+            resultadoBuscaFerramentas.textContent = quantidadeVisivel === 0
+                ? "Nenhuma ferramenta corresponde à busca. Tente outro termo."
+                : `${quantidadeVisivel} ${quantidadeVisivel === 1 ? "ferramenta disponível" : "ferramentas disponíveis"}.`;
+        });
+    }
+
     // Sai sem erro se este script for carregado fora da página de conversão.
     if (
         !formulario ||
@@ -57,14 +87,19 @@
         opcoesPdfWord.hidden = campoTipo.value !== "pdf_para_word";
         const extensaoEsperada = {
             pdf_para_png: "PDF",
+            pdf_para_jpg: "PDF",
             png_para_pdf: "PNG",
+            jpg_para_pdf: "JPG (.jpg ou .jpeg)",
             pdf_para_word: "PDF",
             word_para_pdf: "Word (.docx)",
         }[campoTipo.value];
 
         if (extensaoEsperada === "PDF") {
             campoArquivo.accept = ".pdf,application/pdf";
-            ajudaArquivo.textContent = "Selecione um PDF. Limite de 15 MB por arquivo.";
+            ajudaArquivo.textContent = "Selecione um PDF de até 15 páginas. Limite de 15 MB por arquivo.";
+        } else if (extensaoEsperada === "JPG (.jpg ou .jpeg)") {
+            campoArquivo.accept = ".jpg,.jpeg,image/jpeg";
+            ajudaArquivo.textContent = "Selecione uma imagem JPG. Limite de 15 MB por arquivo.";
         } else if (extensaoEsperada === "PNG") {
             campoArquivo.accept = ".png,image/png";
             ajudaArquivo.textContent = "Selecione uma imagem PNG. Limite de 15 MB por arquivo.";
@@ -72,27 +107,9 @@
             campoArquivo.accept = ".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
             ajudaArquivo.textContent = "Selecione um documento Word .docx. Limite de 15 MB por arquivo.";
         } else {
-            campoArquivo.accept = ".pdf,.png,.docx,application/pdf,image/png,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
-            ajudaArquivo.textContent = "Aceita PDF, PNG ou Word .docx. Limite de 15 MB por arquivo.";
+            campoArquivo.accept = ".pdf,.png,.jpg,.jpeg,.docx,application/pdf,image/png,image/jpeg,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+            ajudaArquivo.textContent = "Aceita PDF, PNG, JPG ou Word .docx. Limite de 15 MB por arquivo; PDFs podem ter até 15 páginas.";
         }
-    }
-
-    function redirecionarParaLogin() {
-        const urlConversor = new URL(
-            formulario.dataset.urlConversor || formulario.action,
-            window.location.origin,
-        );
-        urlConversor.searchParams.set("tipo_conversao", campoTipo.value);
-        urlConversor.searchParams.set("modo_pdf_word", campoModoPdfWord.value || "preservar_visual");
-        urlConversor.searchParams.set("retomar", "1");
-
-        const urlLogin = new URL(formulario.dataset.urlLogin, window.location.origin);
-        urlLogin.searchParams.set("next", `${urlConversor.pathname}${urlConversor.search}`);
-
-        estadoProcessamento.textContent =
-            "Entre para continuar. O formato e o modo escolhidos serão mantidos; depois, selecione o arquivo novamente.";
-        estadoProcessamento.hidden = false;
-        window.location.assign(urlLogin.toString());
     }
 
     function validarSelecao(arquivo) {
@@ -127,13 +144,19 @@
         const extensao = arquivo.name.split(".").pop()?.toLowerCase();
         const extensaoEsperada = {
             pdf_para_png: "pdf",
+            pdf_para_jpg: "pdf",
             png_para_pdf: "png",
+            jpg_para_pdf: "jpg",
             pdf_para_word: "pdf",
             word_para_pdf: "docx",
         }[campoTipo.value];
 
-        if (extensaoEsperada && extensao !== extensaoEsperada) {
-            const formatoEsperado = extensaoEsperada.toUpperCase();
+        const extensaoCorreta = campoTipo.value === "jpg_para_pdf"
+            ? ["jpg", "jpeg"].includes(extensao)
+            : extensao === extensaoEsperada;
+
+        if (extensaoEsperada && !extensaoCorreta) {
+            const formatoEsperado = campoTipo.value === "jpg_para_pdf" ? "JPG" : extensaoEsperada.toUpperCase();
             return {
                 mensagem: `Esta conversão precisa de um arquivo ${formatoEsperado}. Escolha o arquivo correspondente.`,
                 campos: [campoTipo, campoArquivo],
@@ -229,15 +252,9 @@
             return;
         }
 
-        if (formulario.dataset.autenticado !== "true") {
-            evento.preventDefault();
-            redirecionarParaLogin();
-            return;
-        }
-
-        // A rota retorna um download direto, sem uma página de progresso.
+        // A conversão é gratuita e pública; o servidor retorna o download direto.
         estadoProcessamento.textContent =
-            "Solicitação enviada. O download aparecerá no navegador quando a conversão terminar.";
+            "Arquivo enviado. O download começará quando a conversão terminar.";
         estadoProcessamento.hidden = false;
     });
 

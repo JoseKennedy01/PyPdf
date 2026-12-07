@@ -65,6 +65,72 @@ def converter_pdf_para_png(arquivo):
         if erro.err_code == pdfium.raw.FPDF_ERR_PASSWORD:
             raise ErroArquivo('PDFs protegidos por senha não são aceitos neste momento.') from erro
         raise ErroArquivo('Não foi possível abrir o PDF. Confira se o arquivo está íntegro.') from erro
+    except Exception as erro:
+        if saida is not None:
+            saida.close()
+        raise ErroArquivo('Não foi possível converter o PDF para PNG.') from erro
+
+
+def converter_pdf_para_jpg(arquivo):
+    """Renderiza páginas PDF como JPG; PDFs com várias páginas retornam ZIP."""
+    saida = None
+    try:
+        with pdfium.PdfDocument(arquivo) as documento:
+            revisao_seguranca = pdfium.raw.FPDF_GetSecurityHandlerRevision(documento.raw)
+            if revisao_seguranca >= 0:
+                raise ErroArquivo('PDFs protegidos por senha não são aceitos neste momento.')
+            total_paginas = len(documento)
+            if total_paginas < 1:
+                raise ErroArquivo('O PDF não contém páginas para converter.')
+            if total_paginas > settings.LIMITE_PAGINAS_PDF:
+                raise ErroArquivo(
+                    f'O PDF tem {total_paginas} páginas. O limite atual é '
+                    f'{settings.LIMITE_PAGINAS_PDF} páginas.'
+                )
+
+            if total_paginas == 1:
+                imagem = _renderizar_pagina(documento, 0)
+                try:
+                    imagem_rgb = imagem.convert('RGB')
+                    saida = SpooledTemporaryFile(max_size=8 * 1024 * 1024, mode='w+b')
+                    imagem_rgb.save(saida, format='JPEG', quality=90, optimize=True)
+                    imagem_rgb.close()
+                finally:
+                    imagem.close()
+                _validar_tamanho_saida(saida)
+                return saida, 'pagina.jpg', 'image/jpeg'
+
+            saida = SpooledTemporaryFile(max_size=8 * 1024 * 1024, mode='w+b')
+            tamanho_maximo = getattr(settings, 'LIMITE_BYTES_RESULTADO', 200 * 1024 * 1024)
+            with zipfile.ZipFile(saida, mode='w', compression=zipfile.ZIP_DEFLATED) as arquivo_zip:
+                for indice in range(total_paginas):
+                    imagem = _renderizar_pagina(documento, indice)
+                    buffer_imagem = BytesIO()
+                    try:
+                        imagem_rgb = imagem.convert('RGB')
+                        imagem_rgb.save(buffer_imagem, format='JPEG', quality=90, optimize=True)
+                        imagem_rgb.close()
+                        if saida.tell() + buffer_imagem.tell() > tamanho_maximo:
+                            raise ErroArquivo('O resultado ficou grande demais para baixar. Tente um PDF menor.')
+                        arquivo_zip.writestr(f'pagina_{indice + 1:02}.jpg', buffer_imagem.getvalue())
+                    finally:
+                        imagem.close()
+            _validar_tamanho_saida(saida)
+            return saida, 'paginas_jpg.zip', 'application/zip'
+    except ErroArquivo:
+        if saida is not None:
+            saida.close()
+        raise
+    except pdfium.PdfiumError as erro:
+        if saida is not None:
+            saida.close()
+        if erro.err_code == pdfium.raw.FPDF_ERR_PASSWORD:
+            raise ErroArquivo('PDFs protegidos por senha não são aceitos neste momento.') from erro
+        raise ErroArquivo('Não foi possível abrir o PDF. Confira se o arquivo está íntegro.') from erro
+    except Exception as erro:
+        if saida is not None:
+            saida.close()
+        raise ErroArquivo('Não foi possível converter o PDF para JPG.') from erro
 
 
 def _renderizar_pagina(documento, indice, destino=None):
@@ -119,6 +185,40 @@ def converter_png_para_pdf(arquivo):
     except (UnidentifiedImageError, OSError, Image.DecompressionBombError,
             Image.DecompressionBombWarning) as erro:
         raise ErroArquivo('Não foi possível converter esta imagem PNG.') from erro
+
+
+def converter_jpg_para_pdf(arquivo):
+    """Converte uma imagem JPG válida em um PDF de uma página."""
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter('error', Image.DecompressionBombWarning)
+            with Image.open(arquivo) as imagem_original:
+                if imagem_original.format != 'JPEG':
+                    raise ErroArquivo('O conteúdo do arquivo não é uma imagem JPG.')
+                imagem = imagem_original.convert('RGB')
+        saida = SpooledTemporaryFile(max_size=8 * 1024 * 1024, mode='w+b')
+        try:
+            imagem.save(saida, format='PDF', resolution=settings.RESOLUCAO_PDF_PNG)
+            _validar_tamanho_saida(saida)
+        except Exception:
+            saida.close()
+            raise
+        finally:
+            imagem.close()
+        saida.seek(0)
+        return saida, 'documento.pdf', 'application/pdf'
+    except ErroArquivo:
+        raise
+    except (UnidentifiedImageError, OSError, Image.DecompressionBombError,
+            Image.DecompressionBombWarning) as erro:
+        raise ErroArquivo('Não foi possível converter esta imagem JPG.') from erro
+
+
+def _validar_tamanho_saida(saida):
+    saida.seek(0, 2)
+    if saida.tell() > getattr(settings, 'LIMITE_BYTES_RESULTADO', 200 * 1024 * 1024):
+        raise ErroArquivo('O resultado ficou grande demais para baixar. Tente um arquivo menor.')
+    saida.seek(0)
 
 
 def converter_pdf_para_word(arquivo, modo='preservar_visual'):

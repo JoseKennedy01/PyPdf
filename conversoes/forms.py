@@ -10,7 +10,9 @@ class FormularioConversao(forms.Form):
         label='Tipo de conversão',
         choices=(
             ('pdf_para_png', 'PDF para PNG'),
+            ('pdf_para_jpg', 'PDF para JPG'),
             ('png_para_pdf', 'PNG para PDF'),
+            ('jpg_para_pdf', 'JPG para PDF'),
             ('pdf_para_word', 'PDF para Word'),
             ('word_para_pdf', 'Word para PDF'),
         ),
@@ -34,7 +36,9 @@ class FormularioConversao(forms.Form):
         tipo = self.cleaned_data.get('tipo_conversao')
         tipo_esperado = {
             'pdf_para_png': 'pdf',
+            'pdf_para_jpg': 'pdf',
             'png_para_pdf': 'png',
+            'jpg_para_pdf': 'jpg',
             'pdf_para_word': 'pdf',
             'word_para_pdf': 'docx',
         }.get(tipo)

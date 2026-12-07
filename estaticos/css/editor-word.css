@@ -3,12 +3,14 @@
 .editor-word__etiqueta { margin: 0 0 .4rem; color: var(--cor-primaria); font-size: .85rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
 .editor-word__cabecalho h1 { margin: 0; font-size: clamp(1.8rem, 6vw, 2.5rem); }
 .editor-word__cabecalho > p:last-child { color: var(--cor-texto-secundario); }
-.editor-word__upload, .editor-word__workspace { padding: 1.2rem; background: #fff; border: 1px solid var(--cor-borda); border-radius: 1rem; box-shadow: 0 1rem 2.5rem rgb(49 46 112 / 7%); }
+.editor-word__upload, .editor-word__workspace { padding: 1.2rem; background: #fff; border: 1px solid var(--cor-borda); border-radius: 1rem; box-shadow: 0 .8rem 2rem rgb(35 54 86 / 7%); }
 .editor-word__upload { display: grid; gap: .8rem; }
 .editor-word__upload label { font-weight: 700; }
-.editor-word__upload input { padding: .8rem; border: 1px dashed #aaa8d9; border-radius: .5rem; background: #f7f7ff; }
+.editor-word__upload input { padding: .8rem; border: 1px dashed #8f9bc3; border-radius: .5rem; background: #f5f8ff; }
 .editor-word__upload p, .editor-word__limite { margin: 0; color: var(--cor-texto-secundario); font-size: .9rem; }
-.editor-word__botao { min-height: 2.8rem; padding: .65rem 1rem; color: #fff; background: linear-gradient(110deg, var(--cor-primaria-hover), #6259d6); border: 0; border-radius: .5rem; font: inherit; font-weight: 700; cursor: pointer; }
+.editor-word__botao { min-height: 2.8rem; padding: .65rem 1rem; color: #fff; background: var(--cor-primaria-hover); border: 0; border-radius: .5rem; font: inherit; font-weight: 700; cursor: pointer; transition: background-color 160ms ease, transform 160ms ease; }
+.editor-word__botao:hover { background: var(--cor-primaria); transform: translateY(-1px); }
+.editor-word__botao:focus-visible { outline: 3px solid var(--cor-foco); outline-offset: 3px; }
 .editor-word__workspace { margin-block-start: 1.2rem; padding: 0; overflow: hidden; }
 .editor-word__barra { display: grid; gap: .8rem; padding: 1rem; background: #f6f7ff; border-block-end: 1px solid var(--cor-borda); }
 .editor-word__barra p { display: grid; gap: .2rem; margin: 0; overflow-wrap: anywhere; }

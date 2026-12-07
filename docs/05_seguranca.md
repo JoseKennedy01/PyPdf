@@ -6,11 +6,11 @@ Todo arquivo recebido é entrada não confiável. Extensão, nome, MIME informad
 
 ## Controles implementados e recomendações restantes
 
-O Back-end permite GET público do conversor, mas verifica autenticação antes de validar ou chamar um serviço em POST. Destinos de retorno após login e cadastro são limitados a caminhos locais seguros. O tipo de conversão é preservado apenas quando corresponde a uma opção do MVP; nenhum arquivo é guardado na sessão. A proteção CSRF continua ativa.
+O conversor aceita GET e POST sem cadastro e mantém a proteção CSRF. O formulário do servidor valida extensão, conteúdo e limites antes do serviço. O editor DOCX exige autenticação. Nenhum arquivo é guardado na sessão; o resultado sai como download direto.
 
 Os controles ainda necessários antes da implantação incluem limite de corpo no proxy, timeout e isolamento do processamento, concorrência, limpeza de temporários após falhas e configuração segura de produção.
 
-1. Exigir sessão autenticada e proteção CSRF antes de validar/processar o POST de conversão.
+1. Manter proteção CSRF e validar cada upload antes de processar. Por ser público, o endpoint também precisa de limite de frequência por IP e controle de concorrência antes da implantação.
 2. Limitar o corpo da requisição no servidor/proxy e validar até 15 MB por arquivo no Django. Os limites de memória internos não substituem o limite do servidor web.
 3. Verificar extensão permitida, assinatura real e capacidade de abrir o documento. Não confiar em content_type enviado pelo cliente.
 4. Processar uploads em blocos quando adequado, evitando carregá-los integralmente na memória.
@@ -18,7 +18,7 @@ Os controles ainda necessários antes da implantação incluem limite de corpo n
 6. Processar fora de diretórios públicos/estáticos e sem permissão de execução.
 7. Limitar páginas, pixels/DPI, CPU, memória, tempo e concorrência. Determinar valores por medição antes do lançamento.
 8. Executar conversores com timeout, permissões mínimas e, em serviço público, isolamento sem rede e volume limitado.
-9. Proteger downloads com autenticação e autorização da sessão proprietária.
+9. Responder o download na mesma requisição que processa o arquivo; não expor arquivos em mídia pública. Se o projeto adicionar histórico, proteger cada download pela conta proprietária.
 10. Excluir entradas/saídas temporárias e manter rotina para arquivos órfãos após falhas.
 11. Não registrar conteúdo, senha de PDF, token, nome original ou caminhos privados.
 12. Em produção, manter DEBUG desativado, segredos em variáveis de ambiente e revisar HTTPS e cookies seguros.
@@ -58,6 +58,6 @@ Recomenda-se não guardar documentos permanentemente. Manter cada conversão em 
 
 - Número máximo de páginas, DPI, tempo e concorrência.
 - Prazo de download e hospedagem.
-- Forma de rate limit do serviço.
+- Rate limit por IP e controle de concorrência ainda não implementados; necessários antes de abrir conversões a tráfego público.
 - Verificação antivírus adicional, a reavaliar antes de abrir ao público.
 - O isolamento tem de ser validado no servidor real; desenvolvimento local não representa essa proteção.
