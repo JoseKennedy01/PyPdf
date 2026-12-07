@@ -10,11 +10,13 @@ Aprovado:
 - PDF → Word (DOCX), com modo visual ou texto extraído.
 - Word (DOCX) → PDF com o renderizador Oxi em modo estrito.
 - Editor de texto para DOCX, com exportação de uma nova cópia.
+- Juntar PDFs, dividir em um PDF por página (ZIP), extrair páginas, excluir páginas e reordenar páginas por sequência numérica. A interface atual seleciona a sequência por texto, sem miniaturas ou arrastar e soltar.
+- Proteger PDF com senha de abertura usando criptografia AES-256; a senha não é persistida.
 - Cadastro/login com e-mail e senha.
 - Limite de 15 MB por arquivo.
-- Uma imagem PNG por página de PDF.
+- Uma imagem PNG ou JPG por página de PDF.
 - ZIP quando a saída tiver várias imagens.
-- Recusa de PDFs protegidos por senha.
+- Recusa de PDFs de entrada que já estejam protegidos por senha. A ferramenta dedicada pode proteger PDFs sem senha.
 
 As conversões e o editor estão integrados ao front-end e ao back-end do projeto.
 
@@ -26,6 +28,8 @@ As conversões e o editor estão integrados ao front-end e ao back-end do projet
 | PDF → JPG | PDF sem senha até 15 MB e 15 páginas; uma imagem por página | JPG direto para uma página; ZIP para várias | pypdfium2 + Pillow, 150 DPI, qualidade JPG 90, máximo de 25 milhões de pixels por página |
 | PNG → PDF | Um PNG até 15 MB e 25 milhões de pixels; PDF de uma página | Pillow grava imagem RGB em PDF | Pillow |
 | JPG → PDF | Um JPG até 15 MB e 25 milhões de pixels; PDF de uma página | Pillow grava imagem RGB em PDF | Pillow |
+| Proteger PDF | Um PDF sem senha até 15 MB e 15 páginas; senha com 8 a 128 caracteres | Gera cópia criptografada AES-256; perder a senha pode impedir acesso | pypdf 7.2.0 + cryptography já fixado no ambiente |
+| Organizar páginas | Juntar até 10 PDFs (cada um até 15 MB), dividir, extrair/excluir/reordenar páginas | Mantém as páginas existentes; divisão gera um ZIP com um PDF por página; operações com uma entrada usam seleção como `1,3-5`; máximo combinado de 30 MB e 15 páginas | pypdf 7.2.0 |
 | PDF → DOCX | PDF; página como imagem ou texto editável | Modo visual renderiza uma imagem de alta resolução por página; modo texto extrai texto selecionável com layout aproximado | pypdfium2 + python-docx; pdfplumber para modo editável |
 | DOCX → PDF | DOCX para PDF | Oxi converte em modo estrito; conteúdo não suportado interrompe o fluxo em vez de gerar arquivo parcial. Fontes alternativas podem mudar os desenhos dos glifos | Pacote Python `oxidocs` (núcleo Oxi MPL-2.0, em beta) |
 | PDF → XLSX (futuro) | PDF com tabelas para planilha | Scans exigem OCR; conferir células | Camelot + openpyxl; pdfplumber alternativa |
@@ -40,7 +44,8 @@ As conversões e o editor estão integrados ao front-end e ao back-end do projet
 - PNG/JPG gera PDF de uma página no MVP.
 - ZIP tem nomes neutros controlados pela aplicação, sem pastas enviadas pelo usuário.
 - Arquivo inválido ou resultado parcial nunca é apresentado como sucesso.
-- PDF com senha é recusado.
+- PDFs protegidos de entrada são recusados nas conversões e na ferramenta de proteção; a operação dedicada aceita PDFs sem senha e aplica AES-256.
+- Operações de páginas não rasterizam o conteúdo e não alteram os arquivos de entrada.
 
 ## Qualidade
 

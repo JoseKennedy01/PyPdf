@@ -13,8 +13,14 @@ Nomes próprios do projeto serão em português quando possível, como estilos/p
 - Login e logout.
 - Conversor público com PDF → PNG/JPG, PNG/JPG → PDF, PDF → Word e Word → PDF; conversões gratuitas sem cadastro.
 - Editor de DOCX para texto, títulos, listas e tabelas convertidas em texto.
+- Página pública para juntar PDFs e extrair, excluir ou reordenar páginas.
+- Página pública para proteger PDF com senha de abertura.
 - Mensagem de estado; a conversão retorna um download direto, sem página de resultado ou link intermediário.
 - Mensagens para formato, limite, senha e falha.
+
+## Referências de experiência
+
+Foram consultados os catálogos e fluxos públicos do [iLovePDF](https://www.ilovepdf.com/help/documentation), [Smallpdf](https://smallpdf.com/pdf-tools), [PDF24](https://pdf24.tech/organize-pdf/), [Sejda](https://www.sejda.com/organize-pdf) e a documentação do [Acrobat para organizar páginas](https://helpx.adobe.com/en/pdf/acrobat_reference.pdf#page=27). Os padrões aproveitados são catálogo categorizado, ferramenta individual com uma ação principal, limites perto do upload e resultado descrito antes do envio. Essas plataformas também oferecem miniaturas e arrastar e soltar para ordenar páginas; a versão atual do PyPdf usa seleção por texto e ainda não oferece pré-visualização visual.
 
 O editor DOCX não preserva imagens, comentários, colunas ou formatação avançada. Não há upload para armazenamento permanente nem histórico de documentos.
 

@@ -14,7 +14,7 @@ No MVP, o cadastro solicita nome, e-mail e senha. Login é por e-mail e senha. C
 
 A aplicação deverá permitir que uma pessoa cadastrada entre na própria conta usando e-mail e senha para acessar as funcionalidades do MVP.
 
-### RF-03 — Acesso público à interface e conversão autenticada
+### RF-03 — Acesso público a conversões gratuitas
 
 A página inicial, o GET `/conversor/` e o POST de conversão estarão disponíveis a visitantes. O servidor deverá validar arquivos e aplicar limites independentemente da sessão. O editor DOCX continuará exigindo autenticação.
 
@@ -22,7 +22,7 @@ A página inicial, o GET `/conversor/` e o POST de conversão estarão disponív
 
 A aplicação deverá aceitar um PDF válido dentro do limite de tamanho e produzir uma imagem PNG ou JPG por página, conforme a opção escolhida.
 
-Quando o PDF tiver mais de uma página, as imagens deverão ser disponibilizadas em um arquivo ZIP. Para um PDF de uma página, o resultado deverá ser uma imagem PNG.
+Quando o PDF tiver mais de uma página, as imagens deverão ser disponibilizadas em um arquivo ZIP. Para um PDF de uma página, o resultado deverá ser uma imagem no formato escolhido.
 
 ### RF-05 — Converter PNG ou JPG para PDF
 
@@ -34,11 +34,9 @@ O suporte a várias imagens em uma única conversão e a ordenação dessas imag
 
 Cada arquivo enviado deverá respeitar o limite inicial de 15 MiB (15 × 1024 × 1024 bytes). PDFs também estão limitados a 15 páginas e páginas de até 25 milhões de pixels; PDF → PNG usa 150 DPI e PDF → Word visual usa até 300 DPI adaptativo.
 
-### RF-07 — Recusar PDF protegido por senha
+### RF-07 — Tratar PDFs protegidos por senha
 
-No MVP, PDFs protegidos por senha deverão ser recusados. A aplicação deverá explicar que o arquivo não pode ser processado nessa etapa.
-
-Bloquear um PDF com senha e remover a senha de um PDF são funcionalidades futuras, ainda não implementadas.
+PDFs de entrada que já estejam protegidos por senha são recusados nas conversões e operações de organização. A ferramenta de proteção aceita PDF sem senha, aplica criptografia AES-256 e exige confirmação da senha de abertura. O sistema não armazena a senha. A pessoa deve ser avisada de que perder a senha pode impedir o acesso ao documento.
 
 ### RF-08 — Informar erros de entrada e processamento
 
@@ -57,6 +55,14 @@ A aplicação deverá oferecer PDF → DOCX em modo visual (páginas como imagen
 ### RF-11 — Editar texto básico de DOCX
 
 Usuários autenticados poderão carregar um DOCX e exportar uma cópia com títulos, parágrafos e texto de tabelas editados. O editor não preserva imagens nem toda a formatação do arquivo original; o documento não é salvo permanentemente na conta.
+
+### RF-12 — Organizar páginas PDF
+
+Visitantes poderão juntar de 2 a 10 PDFs, dividir um PDF em arquivos de uma página dentro de ZIP, extrair páginas, excluir páginas ou reordenar a sequência. Seleções usam números começando em 1 e intervalos como `1,3-5`. O limite combinado é de 30 MB e 15 páginas. A saída conserva as páginas originais sem rasterizá-las.
+
+### RF-13 — Proteger PDF com senha
+
+Visitantes poderão enviar PDF sem senha de até 15 MB e 15 páginas, informar e confirmar uma senha com 8 a 128 caracteres e baixar uma cópia criptografada com AES-256. A senha não é persistida. A interface não deve sugerir assinatura digital certificada ou segurança absoluta.
 
 ## 3. Requisitos não funcionais
 
@@ -99,7 +105,8 @@ As bibliotecas escolhidas deverão funcionar com Python e Django no ambiente pla
 | Arquivo vazio | Recusar e informar que não há conteúdo para converter |
 | Arquivo com extensão que não corresponde ao conteúdo | Recusar após validação do formato real |
 | Arquivo corrompido ou inválido | Informar que não foi possível processá-lo |
-| PDF protegido por senha | Recusar no MVP e explicar a limitação |
+| PDF protegido enviado para conversão/organização | Recusar e explicar a limitação |
+| PDF sem senha enviado à proteção | Solicitar senha e confirmação; gerar cópia AES-256 |
 | Falha durante a conversão | Informar que a operação falhou sem expor detalhes internos |
 | PDF de várias páginas | Gerar uma imagem por página e disponibilizá-las em ZIP |
 | PDF de uma página | Disponibilizar a imagem PNG ou JPG escolhida |
@@ -117,11 +124,13 @@ O MVP será considerado funcional quando os testes confirmarem que:
 6. Um PNG ou JPG válido produz um PDF de uma página.
 7. Arquivos acima do limite são recusados com uma mensagem clara.
 8. Arquivos vazios, inválidos ou corrompidos não geram um resultado apresentado como válido.
-9. Um PDF protegido por senha é recusado no MVP.
+9. PDFs já criptografados são recusados nas conversões e organização; a ferramenta de proteção gera uma cópia AES-256 e exige a senha correta para abrir.
 10. Uma falha de conversão não expõe informações internas do servidor.
 11. PDF → DOCX oferece modos visual e de texto extraído com suas limitações documentadas.
 12. DOCX → PDF recusa conteúdo não suportado em vez de gerar saída parcial.
 13. O editor Word exporta uma cópia DOCX sem salvar permanentemente o original.
+14. A organização permite juntar, dividir, extrair, excluir e reordenar páginas respeitando os limites.
+15. A proteção gera PDF AES-256 que solicita a senha correta para abrir.
 
 ## 7. Relação com testes futuros
 
@@ -136,8 +145,8 @@ Ainda não implementados no MVP atual:
 - PDF ↔ Excel.
 - PDF ↔ PowerPoint.
 - OCR.
-- Ferramentas para juntar, dividir, reorganizar, comprimir, editar ou assinar PDFs.
-- Bloquear ou desbloquear PDFs.
+- Ferramentas para comprimir, editar ou assinar PDFs.
+- Desbloquear PDFs com senha.
 - Conversão de várias imagens PNG para um PDF.
 - Armazenamento permanente de documentos.
 

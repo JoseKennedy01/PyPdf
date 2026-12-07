@@ -4,6 +4,7 @@ import zipfile
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import Client, TestCase
 from PIL import Image
+from pypdf import PdfReader
 
 from .excecoes import ErroArquivo
 from .forms import FormularioConversao
@@ -13,6 +14,7 @@ from .servicos.conversores import (
     converter_pdf_para_png,
     converter_png_para_pdf,
 )
+from .servicos.organizacao_pdf import processar_arquivos_pdf, proteger_pdf_com_senha
 
 
 def criar_pdf(quantidade_paginas=1):
@@ -137,6 +139,104 @@ class TestesConversoes(TestCase):
 
         with self.assertRaisesRegex(ErroArquivo, 'limite atual é 15'):
             converter_pdf_para_png(arquivo)
+
+    def test_operacao_juntar_combina_paginas_sem_perder_pdf(self):
+        arquivos = [
+            SimpleUploadedFile('um.pdf', criar_pdf(1), content_type='application/pdf'),
+            SimpleUploadedFile('dois.pdf', criar_pdf(2), content_type='application/pdf'),
+        ]
+
+        saida, nome, tipo = processar_arquivos_pdf('juntar', arquivos)
+
+        self.assertEqual(nome, 'pdfs-juntos.pdf')
+        self.assertEqual(tipo, 'application/pdf')
+        self.assertEqual(len(PdfReader(saida).pages), 3)
+        saida.close()
+
+    def test_operacoes_de_paginas_extrair_excluir_e_reordenar(self):
+        arquivo = SimpleUploadedFile('origem.pdf', criar_pdf(3), content_type='application/pdf')
+
+        saida_extraida, _, _ = processar_arquivos_pdf('extrair', [arquivo], '1,3')
+        self.assertEqual(len(PdfReader(saida_extraida).pages), 2)
+        saida_extraida.close()
+
+        arquivo.seek(0)
+        saida_excluida, _, _ = processar_arquivos_pdf('excluir', [arquivo], '2')
+        self.assertEqual(len(PdfReader(saida_excluida).pages), 2)
+        saida_excluida.close()
+
+        arquivo.seek(0)
+        saida_reordenada, nome, _ = processar_arquivos_pdf('reordenar', [arquivo], '3,1,2')
+        leitor = PdfReader(saida_reordenada)
+        self.assertEqual(len(leitor.pages), 3)
+        self.assertEqual(nome, 'paginas-reordenadas.pdf')
+        saida_reordenada.close()
+
+    def test_operacao_dividir_retorna_um_pdf_por_pagina_em_zip(self):
+        arquivo = SimpleUploadedFile('origem.pdf', criar_pdf(3), content_type='application/pdf')
+
+        saida, nome, tipo = processar_arquivos_pdf('dividir', [arquivo])
+
+        with zipfile.ZipFile(saida) as pacote:
+            self.assertEqual(pacote.namelist(), ['pagina_01.pdf', 'pagina_02.pdf', 'pagina_03.pdf'])
+            self.assertEqual(len(PdfReader(BytesIO(pacote.read('pagina_01.pdf'))).pages), 1)
+        self.assertEqual(nome, 'pdf-dividido.zip')
+        self.assertEqual(tipo, 'application/zip')
+        saida.close()
+
+    def test_organizacao_recusa_pagina_invalida_e_reordenacao_incompleta(self):
+        arquivo = SimpleUploadedFile('origem.pdf', criar_pdf(3), content_type='application/pdf')
+
+        with self.assertRaisesRegex(ErroArquivo, 'números entre 1 e 3'):
+            processar_arquivos_pdf('extrair', [arquivo], '4')
+
+        arquivo.seek(0)
+        with self.assertRaisesRegex(ErroArquivo, 'cada página uma vez'):
+            processar_arquivos_pdf('reordenar', [arquivo], '3,1')
+
+    def test_pagina_de_organizacao_e_publica(self):
+        resposta = self.client.get('/organizar-pdf/')
+
+        self.assertEqual(resposta.status_code, 200)
+        self.assertContains(resposta, 'Juntar PDFs')
+        self.assertContains(resposta, 'Extrair páginas')
+
+    def test_protecao_pdf_requer_senha_e_gera_pdf_criptografado(self):
+        arquivo = SimpleUploadedFile('origem.pdf', criar_pdf(), content_type='application/pdf')
+
+        saida, nome, tipo = proteger_pdf_com_senha(arquivo, 'SenhaSegura123!')
+        leitor = PdfReader(saida)
+
+        self.assertTrue(leitor.is_encrypted)
+        self.assertTrue(leitor.decrypt('SenhaSegura123!'))
+        self.assertEqual(nome, 'documento-protegido.pdf')
+        self.assertEqual(tipo, 'application/pdf')
+        saida.close()
+
+    def test_pagina_proteger_pdf_e_publica_e_confirma_senha(self):
+        resposta = self.client.get('/proteger-pdf/')
+        self.assertEqual(resposta.status_code, 200)
+        self.assertContains(resposta, 'criptografada')
+
+        resposta_senhas_diferentes = self.client.post('/proteger-pdf/', {
+            'senha': 'SenhaSegura123!',
+            'confirmar_senha': 'OutraSenha123!',
+        })
+        self.assertEqual(resposta_senhas_diferentes.status_code, 200)
+        self.assertContains(resposta_senhas_diferentes, 'As senhas não coincidem.')
+
+    def test_visitante_pode_juntar_pdfs_e_baixar_sem_cadastro(self):
+        resposta = self.client.post('/organizar-pdf/', {
+            'operacao': 'juntar',
+            'arquivos': [
+                SimpleUploadedFile('um.pdf', criar_pdf(), content_type='application/pdf'),
+                SimpleUploadedFile('dois.pdf', criar_pdf(2), content_type='application/pdf'),
+            ],
+        })
+
+        self.assertEqual(resposta.status_code, 200)
+        self.assertEqual(resposta['Content-Type'], 'application/pdf')
+        self.assertIn('pdfs-juntos.pdf', resposta['Content-Disposition'])
 
     def test_formulario_recusa_extensao_incorreta(self):
         arquivo = SimpleUploadedFile('imagem.jpg', b'conteudo', content_type='image/jpeg')

@@ -10,7 +10,7 @@ Django cuida de autenticação, sessão, CSRF, rotas, formulários e respostas. 
 Cadastro com nome/e-mail/senha, login/logout e modelo de usuário. O e-mail único é configurado antes da primeira migração. Django auth cuida do hashing e da sessão.
 
 ### conversoes
-Formulários de upload, autorização, validadores e serviços PDF ↔ PNG e PDF ↔ DOCX, com download direto e mensagens seguras. O editor DOCX exporta um arquivo novo com texto e estilos básicos.
+Formulários de upload, validadores e serviços PDF ↔ PNG/JPG, PDF ↔ DOCX, organização de páginas e proteção AES-256, com download direto e mensagens seguras. O editor DOCX exporta um arquivo novo com texto e estilos básicos.
 
 ## Separação de responsabilidades
 
@@ -18,6 +18,7 @@ Formulários de upload, autorização, validadores e serviços PDF ↔ PNG e PDF
 - `forms.py`: validar os dados do formulário.
 - validadores.py: verificar tipo, assinatura e limites.
 - `servicos/`: orquestrar operações sem lógica HTTP.
+- `servicos/organizacao_pdf.py`: juntar, dividir, extrair, excluir, reordenar e proteger PDFs com pypdf.
 - adaptadores/: encapsular biblioteca ou processo externo se a complexidade justificar.
 - `models.py`: só criar modelo de tarefa se houver decisão de persistir metadados.
 

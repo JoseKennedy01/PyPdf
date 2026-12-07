@@ -30,9 +30,11 @@ O MVP implementado inclui:
 - PDF → DOCX em modo visual ou extração de texto aproximada.
 - DOCX → PDF com recusa de elementos não suportados.
 - Editor DOCX básico para texto, títulos, listas e tabelas convertidas em texto.
+- Juntar PDFs, extrair páginas, excluir páginas e reordenar páginas por numeração.
+- Proteger PDF com senha de abertura criptografada.
 - Limite de 15 MB por arquivo enviado.
 - PDF limitado a 15 páginas e 25 milhões de pixels por página na renderização.
-- Uma imagem PNG por página; PDF com várias páginas retorna ZIP.
+- Uma imagem PNG ou JPG por página; PDF com várias páginas retorna ZIP.
 - Recusa inicial de PDFs protegidos por senha.
 - Mensagens compreensíveis quando o arquivo for inválido ou a conversão falhar.
 
@@ -45,8 +47,8 @@ Ainda não implementados:
 - Conversões entre PDF e Excel (`.xlsx`).
 - Conversões entre PDF e PowerPoint (`.pptx`).
 - OCR para PDFs digitalizados.
-- Organização, compressão, edição e assinatura de PDF.
-- Bloqueio e desbloqueio de PDFs com senha.
+- Compressão, edição e assinatura de PDF.
+- Proteção e desbloqueio de PDFs com senha.
 - Confirmação de e-mail, recuperação de senha e outras funções que venham a ser aprovadas.
 
 PDF para Word é uma conversão de melhor esforço. O modo visual mantém a aparência como imagem, sem texto editável; a extração editável não promete reproduzir o layout original.
@@ -68,4 +70,4 @@ PDF para Word é uma conversão de melhor esforço. O modo visual mantém a apar
 
 ## 8. Estado do produto
 
-O projeto implementa cadastro/login, conversões públicas PDF ↔ PNG/JPG e PDF ↔ DOCX, além de edição básica de DOCX protegida por conta. O editor não preserva imagens nem formatação avançada. O MVP não possui histórico, OCR, conversão para Excel/PowerPoint ou ferramentas de organização e edição de PDF. A preparação para produção permanece pendente.
+O projeto implementa cadastro/login, conversões públicas PDF ↔ PNG/JPG e PDF ↔ DOCX, organização de páginas PDF e proteção com senha de abertura, além de edição básica de DOCX protegida por conta. O editor não preserva imagens nem formatação avançada. O MVP não possui histórico, OCR, conversão para Excel/PowerPoint, compressão, edição ou assinatura de PDF. A preparação para produção permanece pendente.

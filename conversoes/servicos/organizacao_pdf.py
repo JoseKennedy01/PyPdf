@@ -1,6 +1,8 @@
 """Operações estruturais de PDF que mantêm as páginas vetoriais originais."""
 
 import re
+import zipfile
+from io import BytesIO
 from tempfile import SpooledTemporaryFile
 
 from django.conf import settings
@@ -12,6 +14,7 @@ from conversoes.excecoes import ErroArquivo
 
 OPERACOES_PDF = {
     'juntar': 'Juntar PDFs',
+    'dividir': 'Dividir em arquivos por página',
     'extrair': 'Extrair páginas',
     'excluir': 'Excluir páginas',
     'reordenar': 'Reordenar páginas',
@@ -65,6 +68,9 @@ def processar_arquivos_pdf(operacao, arquivos, selecao_paginas=''):
                 f'O limite atual é {settings.LIMITE_PAGINAS_PDF} páginas.'
             )
 
+        if operacao == 'dividir':
+            return _dividir_em_arquivos(leitores[0])
+
         escritor = PdfWriter()
         if operacao == 'juntar':
             for leitor in leitores:
@@ -107,6 +113,72 @@ def processar_arquivos_pdf(operacao, arquivos, selecao_paginas=''):
         raise
     except (PdfReadError, OSError, ValueError, KeyError) as erro:
         raise ErroArquivo('Não foi possível processar este PDF.') from erro
+    except Exception as erro:
+        raise ErroArquivo('Não foi possível concluir a operação com este PDF.') from erro
+
+
+def _dividir_em_arquivos(leitor):
+    saida = SpooledTemporaryFile(max_size=8 * 1024 * 1024, mode='w+b')
+    limite_saida = getattr(settings, 'LIMITE_BYTES_RESULTADO', 200 * 1024 * 1024)
+    try:
+        with zipfile.ZipFile(saida, mode='w', compression=zipfile.ZIP_DEFLATED) as pacote:
+            for indice, pagina in enumerate(leitor.pages, start=1):
+                escritor_pagina = PdfWriter()
+                escritor_pagina.add_page(pagina)
+                pdf_individual = BytesIO()
+                escritor_pagina.write(pdf_individual)
+                if saida.tell() + pdf_individual.tell() > limite_saida:
+                    raise ErroArquivo('O resultado ficou grande demais para baixar.')
+                pacote.writestr(f'pagina_{indice:02}.pdf', pdf_individual.getvalue())
+        saida.seek(0, 2)
+        if saida.tell() > limite_saida:
+            raise ErroArquivo('O resultado ficou grande demais para baixar.')
+        saida.seek(0)
+        return saida, 'pdf-dividido.zip', 'application/zip'
+    except Exception:
+        saida.close()
+        raise
+
+
+def proteger_pdf_com_senha(arquivo, senha):
+    """Criptografa um PDF com senha de abertura usando AES-256."""
+    if not isinstance(senha, str) or len(senha) < 8 or len(senha) > 128:
+        raise ErroArquivo('Use uma senha entre 8 e 128 caracteres.')
+    if arquivo.size > settings.LIMITE_BYTES_ARQUIVO:
+        raise ErroArquivo('O PDF deve ter no máximo 15 MB.')
+    if not (arquivo.name or '').lower().endswith('.pdf'):
+        raise ErroArquivo('Selecione um arquivo com extensão .pdf.')
+    cabecalho = arquivo.read(1024)
+    arquivo.seek(0)
+    if b'%PDF-' not in cabecalho:
+        raise ErroArquivo('O conteúdo do arquivo não parece ser um PDF válido.')
+    try:
+        leitor = PdfReader(arquivo, strict=False)
+        if leitor.is_encrypted:
+            raise ErroArquivo('Este PDF já está protegido por senha. Remova a proteção antes de aplicar outra.')
+        if not leitor.pages:
+            raise ErroArquivo('O PDF não contém páginas para proteger.')
+        if len(leitor.pages) > settings.LIMITE_PAGINAS_PDF:
+            raise ErroArquivo(f'O PDF ultrapassa o limite de {settings.LIMITE_PAGINAS_PDF} páginas.')
+        escritor = PdfWriter(clone_from=leitor)
+        escritor.encrypt(senha, algorithm='AES-256')
+        saida = SpooledTemporaryFile(max_size=8 * 1024 * 1024, mode='w+b')
+        try:
+            escritor.write(saida)
+            saida.seek(0, 2)
+            if saida.tell() > getattr(settings, 'LIMITE_BYTES_RESULTADO', 200 * 1024 * 1024):
+                raise ErroArquivo('O PDF protegido ficou grande demais para baixar.')
+            saida.seek(0)
+            return saida, 'documento-protegido.pdf', 'application/pdf'
+        except Exception:
+            saida.close()
+            raise
+    except ErroArquivo:
+        raise
+    except Exception as erro:
+        raise ErroArquivo('Não foi possível proteger este PDF.') from erro
+    finally:
+        arquivo.seek(0)
 
 
 def _interpretar_selecao(texto, total_paginas):

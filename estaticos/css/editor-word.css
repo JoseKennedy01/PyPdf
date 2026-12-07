@@ -6,7 +6,7 @@
 .editor-word__upload, .editor-word__workspace { padding: 1.2rem; background: #fff; border: 1px solid var(--cor-borda); border-radius: 1rem; box-shadow: 0 .8rem 2rem rgb(35 54 86 / 7%); }
 .editor-word__upload { display: grid; gap: .8rem; }
 .editor-word__upload label { font-weight: 700; }
-.editor-word__upload input { padding: .8rem; border: 1px dashed #8f9bc3; border-radius: .5rem; background: #f5f8ff; }
+.editor-word__upload input { padding: .8rem; border: 50px dashed #8f9bc3; border-radius: .5rem; background: #f5f8ff; }
 .editor-word__upload p, .editor-word__limite { margin: 0; color: var(--cor-texto-secundario); font-size: .9rem; }
 .editor-word__botao { min-height: 2.8rem; padding: .65rem 1rem; color: #fff; background: var(--cor-primaria-hover); border: 0; border-radius: .5rem; font: inherit; font-weight: 700; cursor: pointer; transition: background-color 160ms ease, transform 160ms ease; }
 .editor-word__botao:hover { background: var(--cor-primaria); transform: translateY(-1px); }

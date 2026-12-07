@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block titulo %}Proteger PDF | PyPdf{% endblock %}
+
+{% block estilos %}
+    <link rel="stylesheet" href="{% static 'css/conversor.css' %}">
+{% endblock %}
+
+{% block navegacao %}
+    <a href="{% url 'conversoes:pagina_inicial' %}">Início</a>
+    <a href="{% url 'conversoes:conversor' %}">Conversor</a>
+    <a href="{% url 'conversoes:organizar_pdf' %}">Organizar PDF</a>
+    <a href="{% url 'conversoes:proteger_pdf' %}" aria-current="page">Proteger PDF</a>
+    {% if user.is_authenticated %}
+        <a href="{% url 'conversoes:editor_word' %}">Editor Word</a>
+        <form class="navegacao__formulario" method="post" action="{% url 'contas:sair' %}">
+            {% csrf_token %}
+            <button type="submit">Sair</button>
+        </form>
+    {% else %}
+        <a href="{% url 'contas:entrar' %}">Entrar</a>
+        <a href="{% url 'contas:cadastro' %}">Criar conta</a>
+    {% endif %}
+{% endblock %}
+
+{% block conteudo %}
+    <section class="conversor" aria-labelledby="titulo-proteger-pdf">
+        <header class="conversor__cabecalho">
+            <p class="conversor__etiqueta">Proteção de documentos</p>
+            <h1 id="titulo-proteger-pdf">Proteger PDF com senha</h1>
+            <p>Crie uma senha necessária para abrir o arquivo e baixe uma cópia criptografada.</p>
+        </header>
+
+        {% if formulario.non_field_errors %}
+            <div class="erro-conversor" role="alert">{{ formulario.non_field_errors }}</div>
+        {% endif %}
+
+        <form class="formulario-conversor" method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="campo-conversor">
+                <label for="id_arquivo">Arquivo PDF</label>
+                <input class="entrada-arquivo" id="id_arquivo" name="arquivo" type="file" accept=".pdf,application/pdf" required aria-describedby="ajuda-arquivo">
+                <p class="ajuda-conversor" id="ajuda-arquivo">PDF sem senha, até 15 MB e 15 páginas.</p>
+                {% if formulario.arquivo.errors %}<p class="erro-campo-conversor" role="alert">{{ formulario.arquivo.errors }}</p>{% endif %}
+            </div>
+            {% for campo in formulario %}
+                {% if campo.name != 'arquivo' %}
+                    <div class="campo-conversor">
+                        <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+                        {{ campo }}
+                        {% if campo.name == 'senha' %}<p class="ajuda-conversor">Use pelo menos 8 caracteres. A senha não é armazenada pelo PyPdf; guarde-a em local seguro.</p>{% endif %}
+                        {% if campo.errors %}<p class="erro-campo-conversor" role="alert">{{ campo.errors }}</p>{% endif %}
+                    </div>
+                {% endif %}
+            {% endfor %}
+            <p class="nota-validacao">O arquivo é processado para download direto. AES-256 criptografa o PDF, mas não substitui práticas seguras de armazenamento nem assinatura digital certificada.</p>
+            <button class="botao-conversor" type="submit">Proteger e baixar PDF</button>
+        </form>
+        <aside class="resultado-esperado">
+            <h2>Antes de proteger</h2>
+            <p>Quem esquecer a senha poderá perder o acesso ao conteúdo. O PyPdf não armazena uma cópia recuperável nem a senha.</p>
+        </aside>
+    </section>
+{% endblock %}
