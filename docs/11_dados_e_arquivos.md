@@ -21,6 +21,7 @@ O prazo exato em que o resultado pode ser baixado deve ser aprovado por Kennedy 
 - Criar nomes internos neutros, como pagina_001.png.
 - Nunca usar nome original diretamente como caminho.
 - Gerar ZIP com nomes controlados e sem estrutura fornecida pelo usuário.
+- Operações de organização retornam PDF temporário diretamente na resposta, sem gravar os arquivos no histórico.
 - Servir tipo de conteúdo e nome de download coerentes.
 
 ## Privacidade e Git

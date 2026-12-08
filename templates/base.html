@@ -22,6 +22,8 @@
                 {% block navegacao %}
                     <a href="{% url 'conversoes:pagina_inicial' %}">Início</a>
                     <a href="{% url 'conversoes:conversor' %}">Conversor</a>
+                    <a href="{% url 'conversoes:organizar_pdf' %}">Organizar PDF</a>
+                    <a href="{% url 'conversoes:proteger_pdf' %}">Proteger PDF</a>
                     {% if user.is_authenticated %}
                         <a href="{% url 'conversoes:editor_word' %}">Editor Word</a>
                         <form class="navegacao__formulario" method="post" action="{% url 'contas:sair' %}">
@@ -53,8 +55,7 @@
 
     <footer class="rodape">
         <div class="container rodape__interno">
-            <p class="rodape__marca">PyPdf</p>
-            <p>Projeto de conversão de documentos.</p>
+            <p class="rodape__marca">© 2026 PyPdf. Todos os direitos reservados 2026. Thiago Rodrigues, José Kennedy.</p>
         </div>
     </footer>
 

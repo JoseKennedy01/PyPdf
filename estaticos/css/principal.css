@@ -138,7 +138,6 @@ a:focus-visible {
 
 .navegacao a:hover {
     color: var(--cor-primaria-hover);
-    text-decoration: underline;
 }
 
 .navegacao a[aria-current="page"] {
@@ -154,10 +153,11 @@ a:focus-visible {
 }
 
 .navegacao__formulario button {
-    padding: 0.35rem 0;
+    padding: 5px;
     color: var(--cor-texto-secundario);
     background: transparent;
-    border: 0;
+    border: 1px solid rgb(221, 221, 221);
+    border-radius: 4px;
     font: inherit;
     font-size: 0.95rem;
     font-weight: 600;
@@ -165,8 +165,8 @@ a:focus-visible {
 }
 
 .navegacao__formulario button:hover {
+    background: rgb(221, 221, 221);
     color: var(--cor-primaria-hover);
-    text-decoration: underline;
     text-underline-offset: 0.2em;
 }
 
@@ -675,8 +675,9 @@ a:focus-visible {
 
 .rodape__interno {
     display: flex;
+    align-items: center;
+    justify-content: center;
     flex-direction: column;
-    gap: 0.2rem;
     padding-block: 1.25rem;
     font-size: 0.9rem;
 }
@@ -703,8 +704,6 @@ a:focus-visible {
 
     .rodape__interno {
         flex-direction: row;
-        align-items: center;
-        justify-content: space-between;
     }
 }
 

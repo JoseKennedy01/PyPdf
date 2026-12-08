@@ -11,6 +11,8 @@ Este documento define como os templates de Thiago se conectam às rotas criadas 
 | `contas:entrar` | `/contas/entrar/` | Público | Login |
 | `contas:sair` | `/contas/sair/` | Autenticado, somente POST | Encerrar sessão |
 | `conversoes:conversor` | `/conversor/` | GET e POST públicos com CSRF | Exibir o conversor e executar conversões |
+| `conversoes:organizar_pdf` | `/organizar-pdf/` | GET e POST públicos com CSRF | Juntar, dividir, extrair, excluir ou reordenar páginas |
+| `conversoes:proteger_pdf` | `/proteger-pdf/` | GET e POST públicos com CSRF | Baixar cópia criptografada com AES-256 |
 
 Nos templates, preferir `{% url 'contas:entrar' %}` e os demais nomes de rota em vez de escrever caminhos fixos.
 
@@ -62,8 +64,16 @@ Nos templates, preferir `{% url 'contas:entrar' %}` e os demais nomes de rota em
 - PNG válido: resposta baixa um PDF de uma página.
 - JPG válido (`.jpg` ou `.jpeg`): resposta baixa um PDF de uma página.
 - Limite por arquivo: 15 MB.
-- PDF protegido por senha: rejeitado.
+- PDFs protegidos de entrada são recusados nas conversões/organização; a página `proteger_pdf` aceita PDF sem senha e aplica criptografia AES-256 após confirmar senha de 8 a 128 caracteres.
 - As respostas das conversões são downloads; não há endpoint AJAX para conversão nesta etapa. A exportação do documento editado pelo editor Word é uma rota autenticada que recebe JSON e devolve DOCX.
+
+## Organização de páginas
+
+- Organização recebe `operacao`, `paginas` quando aplicável e os arquivos no campo múltiplo `arquivos`.
+- `juntar` recebe 2 a 10 PDFs; `dividir` recebe um PDF e retorna ZIP com um PDF por página.
+- `extrair`, `excluir` e `reordenar` recebem um PDF e usam páginas começando em 1, por exemplo `1,3-5`; reordenação lista cada página exatamente uma vez.
+- Cada arquivo tem limite de 15 MB; a operação combinada limita a 30 MB e 15 páginas.
+- Os arquivos de entrada não são alterados nem persistidos.
 
 ## Responsabilidades
 

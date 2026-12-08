@@ -10,11 +10,13 @@ Aplicação web de conversão de documentos com Python e Django.
 - Visitantes podem explorar e executar conversões gratuitas sem cadastro; o editor DOCX exige conta.
 - PDF para PNG ou JPG: uma imagem por página; ZIP quando houver várias.
 - PNG ou JPG para PDF (uma imagem por arquivo).
+- Organizar PDF: juntar PDFs, extrair páginas, excluir páginas e reordenar páginas por sequência.
+- Proteger PDF com senha de abertura e criptografia AES-256.
 - PDF para Word: preservação visual em imagens ou extração de texto com layout aproximado.
 - Word para PDF: renderização DOCX com recusa de elementos não suportados.
 - Editor DOCX básico para texto, títulos, listas e tabelas convertidas em texto.
 - Limite de 15 MB por arquivo e 15 páginas por PDF.
-- PDFs protegidos por senha são recusados.
+- PDFs já protegidos por senha são recusados nas conversões e organização; a ferramenta dedicada aplica uma nova senha de abertura.
 - Arquivos enviados não são guardados na conta; não há histórico nem colaboração em tempo real. As conversões retornam download direto.
 
 ## Escopo futuro
@@ -22,8 +24,8 @@ Aplicação web de conversão de documentos com Python e Django.
 - PDF ↔ Excel (XLSX).
 - PDF ↔ PowerPoint (PPTX).
 - OCR para PDFs digitalizados.
-- Organização, compressão, edição e assinatura de PDF.
-- Bloqueio e desbloqueio de PDF com senha.
+- Compressão, edição e assinatura de PDF.
+- Desbloqueio de PDFs com senha.
 - Confirmação de e-mail e recuperação de senha.
 
 PDF para Word editável é de melhor esforço; o modo visual mantém páginas como imagens e não permite editar o texto nelas.

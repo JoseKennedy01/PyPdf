@@ -7,6 +7,7 @@ from django.shortcuts import render
 from .constantes import TIPOS_CONVERSAO_PERMITIDOS
 from .excecoes import ErroArquivo
 from .forms import FormularioConversao
+from .forms_organizacao import FormularioOrganizacaoPDF, FormularioProtecaoPDF
 from .servicos.conversores import (
     carregar_blocos_word,
     converter_jpg_para_pdf,
@@ -18,6 +19,7 @@ from .servicos.conversores import (
     criar_word_de_blocos,
 )
 from .validadores import validar_arquivo
+from .servicos.organizacao_pdf import processar_arquivos_pdf, proteger_pdf_com_senha
 
 
 def pagina_inicial(request):
@@ -60,6 +62,38 @@ def conversor(request):
             return FileResponse(saida, as_attachment=True, filename=nome, content_type=tipo_resposta)
 
     return render(request, 'conversoes/conversor.html', {'formulario': formulario})
+
+
+def organizar_pdf(request):
+    arquivos = request.FILES.getlist('arquivos')
+    formulario = FormularioOrganizacaoPDF(request.POST or None, arquivos=arquivos)
+    if request.method == 'POST' and formulario.is_valid():
+        try:
+            saida, nome, tipo = processar_arquivos_pdf(
+                formulario.cleaned_data['operacao'],
+                arquivos,
+                formulario.cleaned_data.get('paginas', ''),
+            )
+        except ErroArquivo as erro:
+            formulario.add_error(None, str(erro))
+        else:
+            return FileResponse(saida, as_attachment=True, filename=nome, content_type=tipo)
+    return render(request, 'conversoes/organizar_pdf.html', {'formulario': formulario})
+
+
+def proteger_pdf(request):
+    formulario = FormularioProtecaoPDF(request.POST or None, request.FILES or None)
+    if request.method == 'POST' and formulario.is_valid():
+        try:
+            saida, nome, tipo = proteger_pdf_com_senha(
+                formulario.cleaned_data['arquivo'],
+                formulario.cleaned_data['senha'],
+            )
+        except ErroArquivo as erro:
+            formulario.add_error('arquivo', str(erro))
+        else:
+            return FileResponse(saida, as_attachment=True, filename=nome, content_type=tipo)
+    return render(request, 'conversoes/proteger_pdf.html', {'formulario': formulario})
 
 
 @login_required

@@ -53,7 +53,9 @@
 }
 
 .campo-conversor select,
-.entrada-arquivo {
+.entrada-arquivo,
+.campo-conversor input[type="text"],
+.campo-conversor input[type="password"] {
     width: 100%;
     min-height: 2.9rem;
     padding: 0.65rem 0.75rem;
@@ -65,7 +67,9 @@
 }
 
 .campo-conversor select:focus-visible,
-.entrada-arquivo:focus-visible {
+.entrada-arquivo:focus-visible,
+.campo-conversor input[type="text"]:focus-visible,
+.campo-conversor input[type="password"]:focus-visible {
     border-color: var(--cor-primaria);
     outline: 3px solid rgb(86 82 201 / 24%);
     outline-offset: 1px;

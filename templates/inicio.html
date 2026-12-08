@@ -10,6 +10,8 @@
 {% block navegacao %}
     <a href="{% url 'conversoes:pagina_inicial' %}" aria-current="page">Início</a>
     <a href="{% url 'conversoes:conversor' %}">Conversor</a>
+    <a href="{% url 'conversoes:organizar_pdf' %}">Organizar PDF</a>
+    <a href="{% url 'conversoes:proteger_pdf' %}">Proteger PDF</a>
     {% if user.is_authenticated %}
         <a href="{% url 'conversoes:editor_word' %}">Editor Word</a>
         <form class="navegacao__formulario" method="post" action="{% url 'contas:sair' %}">
@@ -52,6 +54,16 @@
             </div>
         </header>
 
+        <section class="inicio__passos" aria-labelledby="titulo-passos">
+            <p class="inicio__sobretitulo">Como funciona</p>
+            <h2 id="titulo-passos">Três passos, sem surpresas</h2>
+            <ol>
+                <li><span>1</span><div><h3>Escolha o formato</h3><p>Selecione uma das conversões disponíveis.</p></div></li>
+                <li><span>2</span><div><h3>Envie o arquivo</h3><p>Arquivos até 15 MB; PDFs com até 15 páginas.</p></div></li>
+                <li><span>3</span><div><h3>Baixe o resultado</h3><p>O navegador inicia o download quando o processamento termina.</p></div></li>
+            </ol>
+        </section>
+
         <section class="inicio__recursos" aria-labelledby="titulo-recursos">
             <div class="inicio__secao-cabecalho">
                 <div>
@@ -63,7 +75,7 @@
             <div class="inicio__busca">
                 <label for="busca-ferramentas">Encontrar uma ferramenta</label>
                 <input id="busca-ferramentas" type="search" placeholder="Ex.: PDF para Word" autocomplete="off" aria-describedby="resultado-busca-ferramentas">
-                <p id="resultado-busca-ferramentas" class="inicio__resultado-busca" aria-live="polite">Seis ferramentas disponíveis.</p>
+                <p id="resultado-busca-ferramentas" class="inicio__resultado-busca" aria-live="polite">Oito ferramentas disponíveis.</p>
             </div>
             <h3 class="inicio__grupo-titulo">PDF e imagens</h3>
             <div class="inicio__grade-recursos" data-grupo-ferramentas>
@@ -130,6 +142,28 @@
             </details>
         </section>
 
+        <section class="inicio__recursos" aria-labelledby="titulo-organizacao">
+            <div class="inicio__secao-cabecalho">
+                <div>
+                    <p class="inicio__sobretitulo">Ferramentas para PDF</p>
+                    <h2 id="titulo-organizacao">Organize as páginas do seu documento</h2>
+                </div>
+                <p>Operações sem cadastro, com limites claros.</p>
+            </div>
+            <div class="inicio__grade-recursos">
+                <article class="inicio__recurso inicio__recurso--pdf">
+                    <span class="inicio__icone" aria-hidden="true">PDF</span>
+                    <div><h3>Juntar, dividir e organizar páginas</h3><p>Exporte páginas, exclua ou reorganize por número, e divida cada página em um PDF. Os elementos originais são preservados.</p></div>
+                    <a href="{% url 'conversoes:organizar_pdf' %}">Abrir ferramentas <span aria-hidden="true">→</span></a>
+                </article>
+                <article class="inicio__recurso inicio__recurso--png">
+                    <span class="inicio__icone" aria-hidden="true">PDF</span>
+                    <div><h3>Proteger PDF com senha</h3><p>Criptografe o documento com uma senha de abertura AES-256.</p></div>
+                    <a href="{% url 'conversoes:proteger_pdf' %}">Proteger arquivo <span aria-hidden="true">→</span></a>
+                </article>
+            </div>
+        </section>
+
         <section class="inicio__editor" aria-labelledby="titulo-editor-word">
             <div>
                 <p class="inicio__sobretitulo">Área de edição</p>
@@ -192,7 +226,7 @@
                         aria-describedby="ajuda-arquivo resumo-arquivo"
                         required
                     >
-                    <p class="ajuda-conversor" id="ajuda-arquivo">Aceita PDF, PNG ou Word .docx. Limite de 15 MB por arquivo; PDFs podem ter até 15 páginas.</p>
+                    <p class="ajuda-conversor" id="ajuda-arquivo">Aceita PDF, PNG, JPG ou Word .docx. Limite de 15 MB por arquivo; PDFs podem ter até 15 páginas.</p>
                     <p class="resumo-arquivo" id="resumo-arquivo" aria-live="polite">Nenhum arquivo escolhido.</p>
                     <p class="erro-campo-conversor" id="erro-validacao-navegador" role="alert" hidden></p>
                 </div>
@@ -207,16 +241,6 @@
             </form>
         </section>
 
-        <section class="inicio__passos" aria-labelledby="titulo-passos">
-            <p class="inicio__sobretitulo">Como funciona</p>
-            <h2 id="titulo-passos">Três passos, sem surpresas</h2>
-            <ol>
-                <li><span>1</span><div><h3>Escolha o formato</h3><p>Selecione uma das conversões disponíveis.</p></div></li>
-                <li><span>2</span><div><h3>Envie o arquivo</h3><p>Arquivos até 15 MB; PDFs com até 15 páginas.</p></div></li>
-                <li><span>3</span><div><h3>Baixe o resultado</h3><p>O navegador inicia o download quando o processamento termina.</p></div></li>
-            </ol>
-        </section>
-    </section>
 {% endblock %}
 
 {% block scripts %}
