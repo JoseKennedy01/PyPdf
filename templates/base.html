@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block titulo %}PyPdf{% endblock %}</title>
+    <script src="{% static 'js/tema.js' %}"></script>
     <link rel="stylesheet" href="{% static 'css/principal.css' %}">
     {% block estilos %}{% endblock %}
 </head>
@@ -13,10 +14,12 @@
 
     <header class="cabecalho">
         <div class="container cabecalho__interno">
-            <a class="marca" href="#topo" aria-label="PyPdf, início da página">
+            <a class="marca" href="{% url 'conversoes:pagina_inicial' %}" aria-label="PyPdf, página inicial">
                 <span class="marca__simbolo" aria-hidden="true">PDF</span>
                 <span class="marca__nome">PyPdf</span>
             </a>
+
+            <span class="cabecalho__divisor" aria-hidden="true">|</span>
 
             <nav class="navegacao" aria-label="Navegação principal">
                 {% block navegacao %}
@@ -26,16 +29,25 @@
                     <a href="{% url 'conversoes:proteger_pdf' %}">Proteger PDF</a>
                     {% if user.is_authenticated %}
                         <a href="{% url 'conversoes:editor_word' %}">Editor Word</a>
-                        <form class="navegacao__formulario" method="post" action="{% url 'contas:sair' %}">
-                            {% csrf_token %}
-                            <button type="submit">Sair</button>
-                        </form>
-                    {% else %}
-                        <a href="{% url 'contas:entrar' %}">Entrar</a>
-                        <a href="{% url 'contas:cadastro' %}">Criar conta</a>
                     {% endif %}
                 {% endblock %}
             </nav>
+
+            <div class="cabecalho__acoes">
+                <button class="alternar-tema" id="alternar-tema" type="button" aria-pressed="false" aria-label="Ativar modo escuro">
+                    <span class="alternar-tema__icone" aria-hidden="true">☾</span>
+                    <span class="alternar-tema__texto">Modo escuro</span>
+                </button>
+                {% if user.is_authenticated %}
+                    <form class="navegacao__formulario" method="post" action="{% url 'contas:sair' %}">
+                        {% csrf_token %}
+                        <button type="submit">Sair</button>
+                    </form>
+                {% else %}
+                    <a class="acao-conta" href="{% url 'contas:entrar' %}">Entrar</a>
+                    <a class="acao-conta acao-conta--destaque" href="{% url 'contas:cadastro' %}">Criar conta</a>
+                {% endif %}
+            </div>
         </div>
     </header>
 

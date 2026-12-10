@@ -6,15 +6,9 @@
 {% block navegacao %}
     <a href="{% url 'conversoes:pagina_inicial' %}">Início</a>
     <a href="{% url 'conversoes:conversor' %}" aria-current="page">Conversor</a>
-    {% if user.is_authenticated %}
-        <form class="navegacao__formulario" method="post" action="{% url 'contas:sair' %}">
-            {% csrf_token %}
-            <button type="submit">Sair</button>
-        </form>
-    {% else %}
-        <a href="{% url 'contas:entrar' %}">Entrar</a>
-        <a href="{% url 'contas:cadastro' %}">Criar conta</a>
-    {% endif %}
+    <a href="{% url 'conversoes:organizar_pdf' %}">Organizar PDF</a>
+    <a href="{% url 'conversoes:proteger_pdf' %}">Proteger PDF</a>
+    {% if user.is_authenticated %}<a href="{% url 'conversoes:editor_word' %}">Editor Word</a>{% endif %}
 {% endblock %}
 
 {% block estilos %}
