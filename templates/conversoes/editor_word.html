@@ -5,8 +5,9 @@
 {% block navegacao %}
     <a href="{% url 'conversoes:pagina_inicial' %}">Início</a>
     <a href="{% url 'conversoes:conversor' %}">Conversor</a>
+    <a href="{% url 'conversoes:organizar_pdf' %}">Organizar PDF</a>
+    <a href="{% url 'conversoes:proteger_pdf' %}">Proteger PDF</a>
     <a href="{% url 'conversoes:editor_word' %}" aria-current="page">Editor Word</a>
-    <form class="navegacao__formulario" method="post" action="{% url 'contas:sair' %}">{% csrf_token %}<button type="submit">Sair</button></form>
 {% endblock %}
 {% block conteudo %}
 <section class="editor-word" aria-labelledby="titulo-editor">

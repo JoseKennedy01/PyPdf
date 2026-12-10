@@ -11,16 +11,8 @@
     <a href="{% url 'conversoes:pagina_inicial' %}">Início</a>
     <a href="{% url 'conversoes:conversor' %}">Conversor</a>
     <a href="{% url 'conversoes:organizar_pdf' %}" aria-current="page">Organizar PDF</a>
-    {% if user.is_authenticated %}
-        <a href="{% url 'conversoes:editor_word' %}">Editor Word</a>
-        <form class="navegacao__formulario" method="post" action="{% url 'contas:sair' %}">
-            {% csrf_token %}
-            <button type="submit">Sair</button>
-        </form>
-    {% else %}
-        <a href="{% url 'contas:entrar' %}">Entrar</a>
-        <a href="{% url 'contas:cadastro' %}">Criar conta</a>
-    {% endif %}
+    <a href="{% url 'conversoes:proteger_pdf' %}">Proteger PDF</a>
+    {% if user.is_authenticated %}<a href="{% url 'conversoes:editor_word' %}">Editor Word</a>{% endif %}
 {% endblock %}
 
 {% block conteudo %}
@@ -59,9 +51,9 @@
 
             <div class="campo-conversor">
                 <label for="id_arquivos">Arquivo(s) PDF</label>
-                <input class="entrada-arquivo" id="id_arquivos" name="arquivos" type="file" accept=".pdf,application/pdf" multiple required aria-describedby="ajuda-organizar">
+                <input class="entrada-arquivo" id="id_arquivos" name="arquivos" type="file" accept=".pdf,application/pdf" multiple required aria-describedby="ajuda-organizar resumo-organizar">
                 <p class="ajuda-conversor" id="ajuda-organizar">Cada PDF pode ter até 15 MB. Juntar aceita de 2 a 10 PDFs; as outras operações aceitam um arquivo. Dividir gera um PDF por página dentro de um ZIP.</p>
-                <p class="resumo-arquivo" id="resumo-organizar" aria-live="polite">Nenhum arquivo escolhido.</p>
+                <p class="resumo-arquivo" id="resumo-organizar" role="status" aria-live="polite">Nenhum arquivo escolhido.</p>
             </div>
 
             <p class="nota-validacao">O resultado é enviado diretamente para download. O limite combinado é de 30 MB e 15 páginas.</p>
