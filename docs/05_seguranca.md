@@ -6,11 +6,11 @@ Todo arquivo recebido é entrada não confiável. Extensão, nome, MIME informad
 
 ## Controles implementados e recomendações restantes
 
-O conversor aceita GET e POST sem cadastro e mantém a proteção CSRF. O formulário do servidor valida extensão, conteúdo e limites antes do serviço. O editor DOCX exige autenticação. Nenhum arquivo é guardado na sessão; o resultado sai como download direto.
+As páginas do conversor, organização e proteção aceitam GET público; os POSTs que processam arquivos exigem sessão autenticada e CSRF. O formulário do servidor valida extensão, conteúdo e limites antes do serviço. O editor DOCX também exige autenticação. Nenhum arquivo é guardado na sessão; o resultado sai como download direto.
 
 Os controles ainda necessários antes da implantação incluem limite de corpo no proxy, timeout e isolamento do processamento, concorrência, limpeza de temporários após falhas e configuração segura de produção.
 
-1. Manter proteção CSRF e validar cada upload antes de processar. Por ser público, o endpoint também precisa de limite de frequência por IP e controle de concorrência antes da implantação.
+1. Manter proteção CSRF, autenticação e validação de cada upload antes de processar. O login reduz abuso anônimo, mas rate limit por conta/IP e controle de concorrência ainda são necessários antes da implantação.
 2. Limitar o corpo da requisição no servidor/proxy e validar até 15 MB por arquivo no Django. Os limites de memória internos não substituem o limite do servidor web.
 3. Verificar extensão permitida, assinatura real e capacidade de abrir o documento. Não confiar em content_type enviado pelo cliente.
 4. Processar uploads em blocos quando adequado, evitando carregá-los integralmente na memória.
@@ -58,6 +58,6 @@ Recomenda-se não guardar documentos permanentemente. Manter cada conversão em 
 
 - Número máximo de páginas, DPI, tempo e concorrência.
 - Prazo de download e hospedagem.
-- Rate limit por IP e controle de concorrência ainda não implementados; necessários antes de abrir conversões a tráfego público.
+- Rate limit por conta/IP e controle de concorrência ainda não implementados; necessários antes da implantação pública, mesmo com login obrigatório.
 - Verificação antivírus adicional, a reavaliar antes de abrir ao público.
 - O isolamento tem de ser validado no servidor real; desenvolvimento local não representa essa proteção.

@@ -11,10 +11,10 @@ Nomes próprios do projeto serão em português quando possível, como estilos/p
 - Início com operações implementadas e explicação dos limites.
 - Cadastro com nome, e-mail e senha.
 - Login e logout.
-- Conversor público com PDF → PNG/JPG, PNG/JPG → PDF, PDF → Word e Word → PDF; conversões gratuitas sem cadastro.
+- Páginas públicas do conversor com PDF → PNG/JPG, PNG/JPG → PDF, PDF → Word e Word → PDF; enviar arquivos para processar exige login, e o processamento é gratuito.
 - Editor de DOCX para texto, títulos, listas e tabelas convertidas em texto.
-- Página pública para juntar PDFs e extrair, excluir ou reordenar páginas.
-- Página pública para proteger PDF com senha de abertura.
+- Páginas públicas para juntar, dividir, extrair, excluir ou reordenar páginas; processar exige login.
+- Página pública para conhecer a proteção com senha; processar exige login.
 - Mensagem de estado; a conversão retorna um download direto, sem página de resultado ou link intermediário.
 - Mensagens para formato, limite, senha e falha.
 

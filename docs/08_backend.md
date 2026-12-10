@@ -43,4 +43,4 @@ Referências: [autenticação Django](https://docs.djangoproject.com/en/6.1/topi
 
 ## Respostas e implantação
 
-O conversor permite GET e POST públicos, com CSRF obrigatório no POST. O editor DOCX exige autenticação. O resultado é entregue como download direto na mesma resposta, sem endpoint ou histórico persistente. Exceções viram mensagens seguras, sem traceback ao usuário. `runserver` é somente para desenvolvimento; produção depende de servidor WSGI/ASGI, banco, proxy e hospedagem a escolher.
+As páginas das ferramentas permitem GET público; os POSTs que processam arquivos exigem login e CSRF. O editor DOCX também exige autenticação. O resultado é entregue como download direto na mesma resposta, sem endpoint ou histórico persistente. Exceções viram mensagens seguras, sem traceback ao usuário. `runserver` é somente para desenvolvimento; produção depende de servidor WSGI/ASGI, banco, proxy e hospedagem a escolher.

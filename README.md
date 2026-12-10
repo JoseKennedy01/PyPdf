@@ -2,12 +2,12 @@
 
 Aplicação web de conversão de documentos com Python e Django.
 
-> **Status:** MVP local com conversões gratuitas acessíveis sem cadastro e editor básico de DOCX protegido por conta. Há configuração de segurança por ambiente, mas rate limit, infraestrutura e demais itens de implantação ainda impedem a publicação pública.
+> **Status:** MVP local com páginas públicas e processamento gratuito mediante conta autenticada; editor básico de DOCX também exige login. Rate limit, infraestrutura e demais itens de implantação ainda impedem a publicação pública.
 
 ## Funcionalidades integradas
 
 - Cadastro com nome, e-mail único e senha; login por e-mail e senha.
-- Visitantes podem explorar e executar conversões gratuitas sem cadastro; o editor DOCX exige conta.
+- Visitantes podem explorar as ferramentas; conversões, organização e proteção de PDFs exigem login. O processamento é gratuito.
 - PDF para PNG ou JPG: uma imagem por página; ZIP quando houver várias.
 - PNG ou JPG para PDF (uma imagem por arquivo).
 - Organizar PDF: juntar PDFs, extrair páginas, excluir páginas e reordenar páginas por sequência.

@@ -36,7 +36,7 @@ O Django solicitará e-mail, nome e senha. A administração fica em `/admin/`.
 .\.venv\Scripts\python.exe manage.py test contas conversoes
 ```
 
-O código atual inclui início e conversor públicos, autenticação para o editor, seis conversões, operações públicas para organizar e proteger PDFs e editor DOCX básico. GET e POST das ferramentas públicas usam CSRF e validação de arquivos. Os resultados são retornados como download direto. Isso descreve o checkout local e não confirma o estado de outras branches ou da `main`.
+O código inclui páginas públicas de início e ferramentas, seis conversões, operações para organizar e proteger PDFs, além do editor DOCX básico. Os POSTs que processam arquivos exigem login e CSRF; o editor também requer autenticação. Os resultados são retornados como download direto. Isso descreve este checkout e não confirma o estado de outras branches ou da `main`.
 
 ## Limites iniciais do MVP
 

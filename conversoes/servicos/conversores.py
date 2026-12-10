@@ -40,6 +40,7 @@ def converter_pdf_para_png(arquivo):
             if total_paginas == 1:
                 saida = SpooledTemporaryFile(max_size=8 * 1024 * 1024, mode='w+b')
                 _renderizar_pagina(documento, 0, saida)
+                _validar_tamanho_saida(saida)
                 saida.seek(0)
                 return saida, 'pagina.png', 'image/png'
 
@@ -50,10 +51,12 @@ def converter_pdf_para_png(arquivo):
                     buffer_imagem = BytesIO()
                     try:
                         imagem.save(buffer_imagem, format='PNG')
+                        if saida.tell() + buffer_imagem.tell() > getattr(settings, 'LIMITE_BYTES_RESULTADO', 200 * 1024 * 1024):
+                            raise ErroArquivo('O resultado ficou grande demais para baixar. Tente um PDF menor.')
                         arquivo_zip.writestr(f'pagina_{indice + 1:02}.png', buffer_imagem.getvalue())
                     finally:
                         imagem.close()
-            saida.seek(0)
+            _validar_tamanho_saida(saida)
             return saida, 'paginas.zip', 'application/zip'
     except ErroArquivo:
         if saida is not None:

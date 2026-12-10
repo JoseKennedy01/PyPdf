@@ -10,9 +10,11 @@ Este documento define como os templates de Thiago se conectam às rotas criadas 
 | `contas:cadastro` | `/contas/cadastro/` | Público | Cadastro |
 | `contas:entrar` | `/contas/entrar/` | Público | Login |
 | `contas:sair` | `/contas/sair/` | Autenticado, somente POST | Encerrar sessão |
-| `conversoes:conversor` | `/conversor/` | GET e POST públicos com CSRF | Exibir o conversor e executar conversões |
-| `conversoes:organizar_pdf` | `/organizar-pdf/` | GET e POST públicos com CSRF | Juntar, dividir, extrair, excluir ou reordenar páginas |
-| `conversoes:proteger_pdf` | `/proteger-pdf/` | GET e POST públicos com CSRF | Baixar cópia criptografada com AES-256 |
+| `conversoes:conversor` | `/conversor/` | GET público; POST autenticado com CSRF | Exibir o conversor e executar conversões |
+| `conversoes:organizar_pdf` | `/organizar-pdf/` | GET público; POST autenticado com CSRF | Juntar, dividir, extrair, excluir ou reordenar páginas |
+| `conversoes:proteger_pdf` | `/proteger-pdf/` | GET público; POST autenticado com CSRF | Baixar cópia criptografada com AES-256 |
+| `conversoes:editor_word` | `/editor-word/` | Autenticado | Abrir e editar DOCX |
+| `conversoes:exportar_word_editado` | `/editor-word/exportar/` | POST autenticado com CSRF | Exportar DOCX editado |
 
 Nos templates, preferir `{% url 'contas:entrar' %}` e os demais nomes de rota em vez de escrever caminhos fixos.
 
@@ -50,9 +52,9 @@ Nos templates, preferir `{% url 'contas:entrar' %}` e os demais nomes de rota em
 - Erros ficam em `formulario`.
 - A validação no navegador é apenas conveniência; o servidor repete as validações.
 - GET `/conversor/` é público e aceita tipo inicial somente se `retomar=1` e o tipo pertencer ao MVP.
-- Visitantes podem enviar conversões gratuitas sem criar conta; o formulário exige CSRF e o servidor valida arquivo, formato e limites.
+- Visitantes podem consultar a página, mas precisam entrar para enviar arquivos. O servidor redireciona para login e preserva apenas um destino local seguro; o arquivo não é salvo para retomada.
 - O arquivo é processado para download direto e não é guardado na conta nem em histórico.
-- A rota do editor DOCX continua protegida por login.
+- A interface deve indicar que é necessário entrar antes do processamento. O servidor sempre repete a verificação de autenticação, CSRF e validação do arquivo.
 
 ## Downloads e limites
 

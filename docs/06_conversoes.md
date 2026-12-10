@@ -28,8 +28,8 @@ As conversões e o editor estão integrados ao front-end e ao back-end do projet
 | PDF → JPG | PDF sem senha até 15 MB e 15 páginas; uma imagem por página | JPG direto para uma página; ZIP para várias | pypdfium2 + Pillow, 150 DPI, qualidade JPG 90, máximo de 25 milhões de pixels por página |
 | PNG → PDF | Um PNG até 15 MB e 25 milhões de pixels; PDF de uma página | Pillow grava imagem RGB em PDF | Pillow |
 | JPG → PDF | Um JPG até 15 MB e 25 milhões de pixels; PDF de uma página | Pillow grava imagem RGB em PDF | Pillow |
-| Proteger PDF | Um PDF sem senha até 15 MB e 15 páginas; senha com 8 a 128 caracteres | Gera cópia criptografada AES-256; perder a senha pode impedir acesso | pypdf 7.2.0 + cryptography já fixado no ambiente |
-| Organizar páginas | Juntar até 10 PDFs (cada um até 15 MB), dividir, extrair/excluir/reordenar páginas | Mantém as páginas existentes; divisão gera um ZIP com um PDF por página; operações com uma entrada usam seleção como `1,3-5`; máximo combinado de 30 MB e 15 páginas | pypdf 7.2.0 |
+| Proteger PDF | Um PDF sem senha até 15 MB e 15 páginas; senha com 8 a 128 caracteres | Gera cópia criptografada AES-256; perder a senha pode impedir acesso | pypdf 7.3.1 + cryptography já fixado no ambiente |
+| Organizar páginas | Juntar até 10 PDFs (cada um até 15 MB), dividir, extrair/excluir/reordenar páginas | Mantém as páginas existentes; divisão gera um ZIP com um PDF por página; operações com uma entrada usam seleção como `1,3-5`; máximo combinado de 30 MB e 15 páginas | pypdf 7.3.1 |
 | PDF → DOCX | PDF; página como imagem ou texto editável | Modo visual renderiza uma imagem de alta resolução por página; modo texto extrai texto selecionável com layout aproximado | pypdfium2 + python-docx; pdfplumber para modo editável |
 | DOCX → PDF | DOCX para PDF | Oxi converte em modo estrito; conteúdo não suportado interrompe o fluxo em vez de gerar arquivo parcial. Fontes alternativas podem mudar os desenhos dos glifos | Pacote Python `oxidocs` (núcleo Oxi MPL-2.0, em beta) |
 | PDF → XLSX (futuro) | PDF com tabelas para planilha | Scans exigem OCR; conferir células | Camelot + openpyxl; pdfplumber alternativa |
