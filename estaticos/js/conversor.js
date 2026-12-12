@@ -12,18 +12,46 @@
 
     const buscaFerramentas = document.getElementById("busca-ferramentas");
     const resultadoBuscaFerramentas = document.getElementById("resultado-busca-ferramentas");
+    const filtrosFerramentas = [...document.querySelectorAll("[data-filtro-ferramentas]")];
+    const linksAutenticacao = formulario?.querySelectorAll("[data-url-autenticacao]") || [];
+
+    function atualizarDestinoDepoisDoLogin() {
+        if (!formulario || !campoTipo || linksAutenticacao.length === 0) return;
+
+        const destino = new URL(formulario.action, window.location.origin);
+        if (campoTipo.value) {
+            destino.searchParams.set("tipo_conversao", campoTipo.value);
+            destino.searchParams.set("retomar", "1");
+            if (campoTipo.value === "pdf_para_word" && campoModoPdfWord?.value) {
+                destino.searchParams.set("modo_pdf_word", campoModoPdfWord.value);
+            }
+        }
+
+        for (const link of linksAutenticacao) {
+            const urlAutenticacao = new URL(link.dataset.urlAutenticacao, window.location.origin);
+            urlAutenticacao.searchParams.set("next", `${destino.pathname}${destino.search}`);
+            link.href = urlAutenticacao.href;
+        }
+    }
+
+    atualizarDestinoDepoisDoLogin();
 
     if (buscaFerramentas && resultadoBuscaFerramentas) {
         const cartoesFerramentas = [...document.querySelectorAll(".inicio__recurso")];
+        const secoesFerramentas = [...document.querySelectorAll(".inicio__recursos")];
         const gruposFerramentas = [...document.querySelectorAll("[data-grupo-ferramentas]")];
         const titulosGrupos = [...document.querySelectorAll(".inicio__grupo-titulo")];
+        let filtroAtivo = "todas";
 
-        buscaFerramentas.addEventListener("input", () => {
+        function atualizarFerramentasVisiveis() {
             const consulta = buscaFerramentas.value.trim().toLocaleLowerCase("pt-BR");
             let quantidadeVisivel = 0;
 
             for (const cartao of cartoesFerramentas) {
-                const corresponde = cartao.textContent.toLocaleLowerCase("pt-BR").includes(consulta);
+                const correspondeAoTexto = cartao.textContent.toLocaleLowerCase("pt-BR").includes(consulta);
+                const correspondeAoFiltro = filtroAtivo === "todas"
+                    || cartao.dataset.categoriaFerramenta === filtroAtivo;
+                const corresponde = correspondeAoTexto && correspondeAoFiltro;
                 cartao.hidden = !corresponde;
                 quantidadeVisivel += Number(corresponde);
             }
@@ -34,10 +62,27 @@
                 if (titulosGrupos[indice]) titulosGrupos[indice].hidden = !grupoVisivel;
             }
 
+            for (const secao of secoesFerramentas) {
+                const cartoesDaSecao = [...secao.querySelectorAll(".inicio__recurso")];
+                secao.hidden = cartoesDaSecao.length > 0
+                    && !cartoesDaSecao.some((cartao) => !cartao.hidden);
+            }
+
             resultadoBuscaFerramentas.textContent = quantidadeVisivel === 0
                 ? "Nenhuma ferramenta corresponde à busca. Tente outro termo."
                 : `${quantidadeVisivel} ${quantidadeVisivel === 1 ? "ferramenta disponível" : "ferramentas disponíveis"}.`;
-        });
+        }
+
+        buscaFerramentas.addEventListener("input", atualizarFerramentasVisiveis);
+        for (const botaoFiltro of filtrosFerramentas) {
+            botaoFiltro.addEventListener("click", () => {
+                filtroAtivo = botaoFiltro.dataset.filtroFerramentas;
+                for (const outroFiltro of filtrosFerramentas) {
+                    outroFiltro.setAttribute("aria-pressed", String(outroFiltro === botaoFiltro));
+                }
+                atualizarFerramentasVisiveis();
+            });
+        }
     }
 
     // Sai sem erro se este script for carregado fora da página de conversão.
@@ -49,8 +94,7 @@
         !campoArquivo ||
         !resumoArquivo ||
         !ajudaArquivo ||
-        !erroNavegador ||
-        !estadoProcessamento
+        !erroNavegador
     ) {
         return;
     }
@@ -236,12 +280,15 @@
 
     campoTipo.addEventListener("change", () => {
         atualizarFormatoAceito();
+        atualizarDestinoDepoisDoLogin();
         if (campoArquivo.files?.[0]) {
             validarEExibirErro();
         } else {
             limparErroNavegador();
         }
     });
+
+    campoModoPdfWord.addEventListener("change", atualizarDestinoDepoisDoLogin);
 
     formulario.addEventListener("submit", (evento) => {
         if (!validarEExibirErro()) {
@@ -252,11 +299,14 @@
             return;
         }
 
-        // A conversão é gratuita e pública; o servidor retorna o download direto.
-        estadoProcessamento.textContent =
-            "Arquivo enviado. O download começará quando a conversão terminar.";
-        estadoProcessamento.hidden = false;
+        // O servidor valida o arquivo e retorna o resultado como download direto.
+        if (estadoProcessamento) {
+            estadoProcessamento.textContent =
+                "Arquivo enviado. O download começará quando a conversão terminar.";
+            estadoProcessamento.hidden = false;
+        }
     });
 
     atualizarFormatoAceito();
+    atualizarDestinoDepoisDoLogin();
 })();

@@ -584,6 +584,17 @@ a:hover {
 .mensagem--success { color: #14532d; border-color: #86c69b; background: #effaf2; }
 .mensagem--error, .mensagem--warning { color: #7f1d1d; border-color: #e6a3a3; background: #fff3f3; }
 
+.aviso-autenticacao {
+    margin: 0 0 1.15rem;
+    padding: 0.85rem 1rem;
+    border: 1px solid #efc49f;
+    border-inline-start: 0.3rem solid var(--cor-acento);
+    border-radius: 0.65rem;
+    color: var(--cor-texto);
+    background: var(--cor-superficie-suave);
+    font-size: 0.92rem;
+}
+
 .rodape { border-top: 1px solid var(--cor-borda); background: var(--cor-superficie); }
 .rodape__interno { display: flex; min-height: 4.5rem; align-items: center; justify-content: center; padding-block: 1rem; color: var(--cor-texto-secundario); font-size: 0.88rem; text-align: center; }
 .rodape__interno p { margin: 0; }

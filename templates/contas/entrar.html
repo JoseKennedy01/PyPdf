@@ -15,6 +15,10 @@
             <p>Use seu e-mail e sua senha para continuar.</p>
         </div>
 
+        {% if next %}
+            <p class="aviso-autenticacao">Depois do login, você voltará à ferramenta escolhida. Arquivos e senhas não são guardados durante a autenticação; informe-os novamente ao retornar.</p>
+        {% endif %}
+
         {% if form.non_field_errors %}
             <div class="erro-formulario" role="alert">
                 <p>Não foi possível entrar com esses dados.</p>

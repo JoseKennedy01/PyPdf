@@ -6,8 +6,20 @@
     const arquivos = document.getElementById("id_arquivos");
     const resumo = document.getElementById("resumo-organizar");
     const estado = document.getElementById("estado-organizar");
+    const linksAutenticacao = document.querySelectorAll("[data-url-autenticacao]");
 
-    if (!formulario || !operacao || !campoPaginas || !paginas || !arquivos || !resumo || !estado) return;
+    if (!formulario || !operacao || !campoPaginas || !paginas || !arquivos || !resumo) return;
+
+    function atualizarDestinoDepoisDoLogin() {
+        const destino = new URL(formulario.action, window.location.origin);
+        if (operacao.value) destino.searchParams.set("operacao", operacao.value);
+
+        for (const link of linksAutenticacao) {
+            const urlAutenticacao = new URL(link.dataset.urlAutenticacao, window.location.origin);
+            urlAutenticacao.searchParams.set("next", `${destino.pathname}${destino.search}`);
+            link.href = urlAutenticacao.href;
+        }
+    }
 
     function atualizarResumoArquivos() {
         const selecionados = [...arquivos.files];
@@ -33,9 +45,11 @@
     }
 
     operacao.addEventListener("change", atualizarOperacao);
+    operacao.addEventListener("change", atualizarDestinoDepoisDoLogin);
     arquivos.addEventListener("change", atualizarResumoArquivos);
     formulario.addEventListener("submit", () => {
-        estado.hidden = false;
+        if (estado) estado.hidden = false;
     });
     atualizarOperacao();
+    atualizarDestinoDepoisDoLogin();
 })();
