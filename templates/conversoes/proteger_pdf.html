@@ -20,7 +20,7 @@
         <header class="conversor__cabecalho">
             <p class="conversor__etiqueta">Proteção de documentos</p>
             <h1 id="titulo-proteger-pdf">Proteger PDF com senha</h1>
-            <p>Crie uma senha necessária para abrir o arquivo e baixe uma cópia criptografada.</p>
+            <p>Crie uma senha para abrir o arquivo e baixe uma cópia criptografada. Você pode consultar a ferramenta sem entrar; o processamento exige login.</p>
         </header>
 
         {% if formulario.non_field_errors %}
@@ -46,7 +46,17 @@
                 {% endif %}
             {% endfor %}
             <p class="nota-validacao">O arquivo é processado para download direto. AES-256 criptografa o PDF, mas não substitui práticas seguras de armazenamento nem assinatura digital certificada.</p>
-            <button class="botao-conversor" type="submit">Proteger e baixar PDF</button>
+            {% if user.is_authenticated %}
+                <button class="botao-conversor" type="submit">Proteger e baixar PDF</button>
+            {% else %}
+                <div class="aviso-retorno-conversor" role="note">
+                    <p>Para proteger o PDF, entre ou crie uma conta. O arquivo e as senhas não são mantidos durante o login; você precisará informá-los novamente ao voltar.</p>
+                    <div class="acoes-autenticacao-conversor">
+                        <a class="botao-conversor link-autenticacao-conversor" href="{% url 'contas:entrar' %}?next={% url 'conversoes:proteger_pdf' %}">Entrar para proteger</a>
+                        <a class="link-cadastro-conversor" href="{% url 'contas:cadastro' %}?next={% url 'conversoes:proteger_pdf' %}">Criar conta</a>
+                    </div>
+                </div>
+            {% endif %}
         </form>
         <aside class="resultado-esperado">
             <h2>Antes de proteger</h2>

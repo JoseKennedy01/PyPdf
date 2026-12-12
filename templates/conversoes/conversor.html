@@ -20,7 +20,7 @@
         <header class="conversor__cabecalho">
             <p class="conversor__etiqueta">Conversão de documentos</p>
             <h1 id="titulo-conversor">Converter arquivo</h1>
-            <p>Escolha o tipo de conversão e envie um arquivo PDF, PNG ou Word.</p>
+            <p>Explore os formatos disponíveis. Para enviar um arquivo e iniciar a conversão, entre ou crie uma conta.</p>
         </header>
 
         {% if formulario.non_field_errors %}
@@ -105,12 +105,20 @@
                 O navegador pode ajudar a conferir o arquivo, mas o servidor valida o tamanho e o conteúdo antes da conversão.
             </p>
 
-            <button class="botao-conversor" type="submit">Converter arquivo gratuitamente</button>
-
-            {# A META 05 liga este estado ao envio real do formulário. #}
-            <p class="estado-processamento" id="estado-processamento" role="status" aria-live="polite" hidden>
-                Enviando o arquivo para conversão. Aguarde o download.
-            </p>
+            {% if user.is_authenticated %}
+                <button class="botao-conversor" type="submit">Converter arquivo</button>
+                <p class="estado-processamento" id="estado-processamento" role="status" aria-live="polite" hidden>
+                    Enviando o arquivo para conversão. Aguarde o download.
+                </p>
+            {% else %}
+                <div class="aviso-retorno-conversor" role="note">
+                    <p>Para iniciar o processamento, entre ou crie uma conta. A operação escolhida será lembrada, mas o arquivo não fica guardado durante o login; selecione-o novamente ao voltar.</p>
+                    <div class="acoes-autenticacao-conversor">
+                        <a class="botao-conversor link-autenticacao-conversor" href="{% url 'contas:entrar' %}?next={% url 'conversoes:conversor' %}" data-url-autenticacao="{% url 'contas:entrar' %}">Converter arquivo</a>
+                        <a class="link-cadastro-conversor" href="{% url 'contas:cadastro' %}?next={% url 'conversoes:conversor' %}" data-url-autenticacao="{% url 'contas:cadastro' %}">Criar conta</a>
+                    </div>
+                </div>
+            {% endif %}
         </form>
 
         <aside class="resultado-esperado" aria-labelledby="titulo-resultado-esperado">
