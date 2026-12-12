@@ -41,6 +41,7 @@ O código inclui páginas públicas de início e ferramentas, seis conversões, 
 ## Limites iniciais do MVP
 
 - Tamanho máximo por arquivo: 15 MiB (15 × 1024 × 1024 bytes).
+- Tamanho máximo configurado para arquivos de saída: 200 MiB.
 - PDF → PNG: no máximo 15 páginas.
 - Renderização: 150 DPI, com máximo de 25 milhões de pixels por página.
 - PDF protegido por senha: rejeitado.

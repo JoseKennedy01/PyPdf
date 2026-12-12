@@ -8,7 +8,9 @@ Todo arquivo recebido é entrada não confiável. Extensão, nome, MIME informad
 
 As páginas do conversor, organização e proteção aceitam GET público; os POSTs que processam arquivos exigem sessão autenticada e CSRF. O formulário do servidor valida extensão, conteúdo e limites antes do serviço. O editor DOCX também exige autenticação. Nenhum arquivo é guardado na sessão; o resultado sai como download direto.
 
-Os controles ainda necessários antes da implantação incluem limite de corpo no proxy, timeout e isolamento do processamento, concorrência, limpeza de temporários após falhas e configuração segura de produção.
+As saídas são mantidas em arquivos temporários com fechamento em falhas; DOCX → PDF usa uma pasta temporária removida ao encerrar o processamento. Essa limpeza local não substitui monitoramento de arquivos órfãos após encerramento abrupto do processo. DOCX → PDF tem timeout de 120 segundos. PDFium e pypdf executam dentro do processo web, sem timeout próprio nem isolamento por processo.
+
+Os controles ainda necessários antes da implantação incluem limite de corpo no proxy, isolamento/timeout para parsers em processo, rate limit distribuído, controle de concorrência, limpeza de temporários após falhas abruptas e configuração segura de produção.
 
 1. Manter proteção CSRF, autenticação e validação de cada upload antes de processar. O login reduz abuso anônimo, mas rate limit por conta/IP e controle de concorrência ainda são necessários antes da implantação.
 2. Limitar o corpo da requisição no servidor/proxy e validar até 15 MB por arquivo no Django. Os limites de memória internos não substituem o limite do servidor web.
@@ -24,6 +26,17 @@ Os controles ainda necessários antes da implantação incluem limite de corpo n
 12. Em produção, manter DEBUG desativado, segredos em variáveis de ambiente e revisar HTTPS e cookies seguros.
 
 Django recomenda limitar o corpo do upload no servidor web e alerta que não há validação universal que torne qualquer arquivo seguro. [Segurança de uploads no Django](https://docs.djangoproject.com/en/6.1/topics/security/#user-uploaded-content). Ler uploads em blocos evita picos de memória. [Uploads no Django](https://docs.djangoproject.com/en/6.1/ref/files/uploads/).
+
+## Proposta para ensaio controlado de tráfego
+
+Os números abaixo são hipóteses iniciais de teste, não controles implantados nem limites aprovados para produção:
+
+- Limitar o corpo HTTP a 32 MiB no proxy, cobrindo a operação de organização de até 30 MiB mais a codificação multipart.
+- Testar um limite de 10 inícios de processamento por conta/IP em 10 minutos.
+- Testar no máximo um processamento pesado simultâneo por conta e dois por IP.
+- Medir requisições, tempo, CPU e memória com arquivos no limite de 15 MiB e PDFs de até 15 páginas; ajustar os valores à hospedagem escolhida.
+
+Rate limit precisa usar armazenamento compartilhado ou o gateway de entrada quando houver múltiplos workers; não está implementado no MVP. O controle de concorrência também depende do servidor/processo de tarefas escolhido. Não adicionar middleware local como se fosse proteção distribuída.
 
 ## Riscos e respostas
 

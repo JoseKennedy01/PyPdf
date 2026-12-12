@@ -127,9 +127,9 @@ def _dividir_em_arquivos(leitor):
                 escritor_pagina.add_page(pagina)
                 pdf_individual = BytesIO()
                 escritor_pagina.write(pdf_individual)
-                if saida.tell() + pdf_individual.tell() > limite_saida:
-                    raise ErroArquivo('O resultado ficou grande demais para baixar.')
                 pacote.writestr(f'pagina_{indice:02}.pdf', pdf_individual.getvalue())
+                if saida.tell() > limite_saida:
+                    raise ErroArquivo('O resultado ficou grande demais para baixar.')
         saida.seek(0, 2)
         if saida.tell() > limite_saida:
             raise ErroArquivo('O resultado ficou grande demais para baixar.')
