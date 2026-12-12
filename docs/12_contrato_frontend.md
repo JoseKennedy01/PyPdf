@@ -65,7 +65,8 @@ Nos templates, preferir `{% url 'contas:entrar' %}` e os demais nomes de rota em
 - PDF com mais de 15 páginas: rejeitado com erro no campo `arquivo`.
 - PNG válido: resposta baixa um PDF de uma página.
 - JPG válido (`.jpg` ou `.jpeg`): resposta baixa um PDF de uma página.
-- Limite por arquivo: 15 MB.
+- Limite por arquivo: 15 MiB; operações de organização somam no máximo 30 MiB.
+- Limite configurado para o arquivo de saída, incluindo ZIP: 200 MiB.
 - PDFs protegidos de entrada são recusados nas conversões/organização; a página `proteger_pdf` aceita PDF sem senha e aplica criptografia AES-256 após confirmar senha de 8 a 128 caracteres.
 - As respostas das conversões são downloads; não há endpoint AJAX para conversão nesta etapa. A exportação do documento editado pelo editor Word é uma rota autenticada que recebe JSON e devolve DOCX.
 

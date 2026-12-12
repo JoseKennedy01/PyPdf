@@ -15,7 +15,7 @@ Aplicação web de conversão de documentos com Python e Django.
 - PDF para Word: preservação visual em imagens ou extração de texto com layout aproximado.
 - Word para PDF: renderização DOCX com recusa de elementos não suportados.
 - Editor DOCX básico para texto, títulos, listas e tabelas convertidas em texto.
-- Limite de 15 MB por arquivo e 15 páginas por PDF.
+- Limite de 15 MiB por arquivo, 15 páginas por PDF e 200 MiB por resultado.
 - PDFs já protegidos por senha são recusados nas conversões e organização; a ferramenta dedicada aplica uma nova senha de abertura.
 - Arquivos enviados não são guardados na conta; não há histórico nem colaboração em tempo real. As conversões retornam download direto.
 

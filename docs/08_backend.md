@@ -37,8 +37,9 @@ Referências: [autenticação Django](https://docs.djangoproject.com/en/6.1/topi
 - Não confiar em nome, extensão ou content_type do cliente.
 - Usar diretório temporário fora da pasta pública.
 - Não montar caminhos com nome enviado pelo usuário.
-- Definir timeout para biblioteca ou executável.
-- Limpar em falha e periodicamente remover sobras.
+- Definir timeout para biblioteca ou executável; DOCX → PDF tem 120 segundos. PDFium e pypdf permanecem no processo web, sem interrupção segura por timeout.
+- Fechar saídas temporárias em falhas; DOCX → PDF usa TemporaryDirectory. Planejar varredura de órfãos após falhas abruptas.
+- Medir e impor teto de 200 MiB aos arquivos gerados, incluindo PNG/JPG→PDF e PDF→DOCX em modo texto.
 - Não armazenar arquivos permanentemente nem criar histórico sem decisão da equipe.
 
 ## Respostas e implantação

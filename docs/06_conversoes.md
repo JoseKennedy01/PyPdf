@@ -43,6 +43,7 @@ As conversões e o editor estão integrados ao front-end e ao back-end do projet
 - PDF de uma página retorna a imagem escolhida diretamente; PDF com várias páginas retorna ZIP.
 - PNG/JPG gera PDF de uma página no MVP.
 - ZIP tem nomes neutros controlados pela aplicação, sem pastas enviadas pelo usuário.
+- Resultados PNG, JPG, PDF e DOCX respeitam o teto configurado de 200 MiB; ZIPs são verificados pelo tamanho compactado produzido.
 - Arquivo inválido ou resultado parcial nunca é apresentado como sucesso.
 - PDFs protegidos de entrada são recusados nas conversões e na ferramenta de proteção; a operação dedicada aceita PDFs sem senha e aplica AES-256.
 - Operações de páginas não rasterizam o conteúdo e não alteram os arquivos de entrada.

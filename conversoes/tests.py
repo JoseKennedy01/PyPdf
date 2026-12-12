@@ -1,10 +1,12 @@
 from io import BytesIO
+import json
 import zipfile
 
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import Client, TestCase, override_settings
 from PIL import Image
-from pypdf import PdfReader
+from docx import Document
+from pypdf import PdfReader, PdfWriter
 
 from .excecoes import ErroArquivo
 from .forms import FormularioConversao
@@ -12,9 +14,12 @@ from .servicos.conversores import (
     converter_jpg_para_pdf,
     converter_pdf_para_jpg,
     converter_pdf_para_png,
+    converter_pdf_para_word,
     converter_png_para_pdf,
+    converter_word_para_pdf,
 )
 from .servicos.organizacao_pdf import processar_arquivos_pdf, proteger_pdf_com_senha
+from .validadores import validar_arquivo
 
 
 def criar_pdf(quantidade_paginas=1):
@@ -82,6 +87,79 @@ class TestesConversoes(TestCase):
         with self.assertRaisesRegex(ErroArquivo, 'resultado ficou grande demais'):
             converter_pdf_para_png(arquivo)
 
+    @override_settings(LIMITE_BYTES_RESULTADO=1)
+    def test_png_para_pdf_recusa_saida_acima_do_limite(self):
+        buffer = BytesIO()
+        Image.new('RGB', (24, 24), 'white').save(buffer, format='PNG')
+        arquivo = SimpleUploadedFile('imagem.png', buffer.getvalue(), content_type='image/png')
+
+        with self.assertRaisesRegex(ErroArquivo, 'resultado ficou grande demais'):
+            converter_png_para_pdf(arquivo)
+
+    def test_limite_exato_de_15_mib_e_aceito_e_um_byte_acima_e_recusado(self):
+        limite = 15 * 1024 * 1024
+        no_limite = SimpleUploadedFile('limite.pdf', b'%PDF-' + b'0' * (limite - 5))
+        acima = SimpleUploadedFile('acima.pdf', b'%PDF-' + b'0' * limite)
+
+        validar_arquivo(no_limite, 'pdf')
+        with self.assertRaisesRegex(ErroArquivo, '15 MB'):
+            validar_arquivo(acima, 'pdf')
+
+    def test_pdf_corrompido_retorna_erro_seguro(self):
+        arquivo = SimpleUploadedFile('corrompido.pdf', b'%PDF-nao-e-um-documento-valido')
+
+        with self.assertRaisesRegex(ErroArquivo, 'Não foi possível abrir o PDF'):
+            converter_pdf_para_png(arquivo)
+
+    def test_pdf_protegido_e_recusado_nos_fluxos_de_conversao_e_organizacao(self):
+        escritor = PdfWriter()
+        escritor.add_blank_page(width=100, height=100)
+        escritor.encrypt('senha-teste')
+        buffer = BytesIO()
+        escritor.write(buffer)
+        dados = buffer.getvalue()
+
+        arquivo_conversao = SimpleUploadedFile('protegido.pdf', dados)
+        with self.assertRaisesRegex(ErroArquivo, 'protegidos por senha'):
+            converter_pdf_para_png(arquivo_conversao)
+
+        arquivo_organizacao = SimpleUploadedFile('protegido.pdf', dados)
+        with self.assertRaisesRegex(ErroArquivo, 'protegidos por senha'):
+            processar_arquivos_pdf('dividir', [arquivo_organizacao])
+
+    def test_pdf_para_docx_visual_produz_documento_valido(self):
+        arquivo = SimpleUploadedFile('documento.pdf', criar_pdf(), content_type='application/pdf')
+
+        saida, nome, tipo = converter_pdf_para_word(arquivo)
+
+        self.assertEqual(nome, 'documento.docx')
+        self.assertEqual(tipo, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document')
+        self.assertIsNotNone(Document(saida))
+        saida.close()
+
+    def test_docx_para_pdf_produz_pdf_valido(self):
+        documento = Document()
+        documento.add_paragraph('Teste de conversão PyPdf')
+        buffer = BytesIO()
+        documento.save(buffer)
+        arquivo = SimpleUploadedFile('documento.docx', buffer.getvalue(), content_type='application/vnd.openxmlformats-officedocument.wordprocessingml.document')
+
+        saida, nome, tipo = converter_word_para_pdf(arquivo)
+
+        self.assertEqual(nome, 'documento.pdf')
+        self.assertEqual(tipo, 'application/pdf')
+        self.assertTrue(PdfReader(saida).pages)
+        saida.close()
+
+    def test_pdf_com_15_paginas_e_aceito(self):
+        arquivo = SimpleUploadedFile('documento.pdf', criar_pdf(15), content_type='application/pdf')
+
+        saida, _, _ = converter_pdf_para_png(arquivo)
+
+        with zipfile.ZipFile(saida) as pacote:
+            self.assertEqual(len(pacote.namelist()), 15)
+        saida.close()
+
     def test_pdf_de_uma_pagina_retorna_jpg(self):
         arquivo = SimpleUploadedFile('documento.pdf', criar_pdf(), content_type='application/pdf')
 
@@ -139,6 +217,13 @@ class TestesConversoes(TestCase):
         self.assertEqual(tipo, 'application/zip')
         saida.close()
 
+    @override_settings(LIMITE_BYTES_RESULTADO=1)
+    def test_zip_de_imagens_recusa_saida_acima_do_limite(self):
+        with self.assertRaisesRegex(ErroArquivo, 'resultado ficou grande demais'):
+            converter_pdf_para_png(SimpleUploadedFile('duas.pdf', criar_pdf(2)))
+        with self.assertRaisesRegex(ErroArquivo, 'resultado ficou grande demais'):
+            converter_pdf_para_jpg(SimpleUploadedFile('duas.pdf', criar_pdf(2)))
+
     def test_pdf_acima_de_15_paginas_e_recusado(self):
         arquivo = SimpleUploadedFile('documento.pdf', criar_pdf(16), content_type='application/pdf')
 
@@ -188,6 +273,13 @@ class TestesConversoes(TestCase):
         self.assertEqual(nome, 'pdf-dividido.zip')
         self.assertEqual(tipo, 'application/zip')
         saida.close()
+
+    @override_settings(LIMITE_BYTES_RESULTADO=1)
+    def test_zip_da_operacao_dividir_recusa_saida_acima_do_limite(self):
+        arquivo = SimpleUploadedFile('origem.pdf', criar_pdf(3), content_type='application/pdf')
+
+        with self.assertRaisesRegex(ErroArquivo, 'resultado ficou grande demais'):
+            processar_arquivos_pdf('dividir', [arquivo])
 
     def test_organizacao_recusa_pagina_invalida_e_reordenacao_incompleta(self):
         arquivo = SimpleUploadedFile('origem.pdf', criar_pdf(3), content_type='application/pdf')
@@ -251,6 +343,18 @@ class TestesConversoes(TestCase):
 
         self.assertFalse(formulario.is_valid())
         self.assertIn('arquivo', formulario.errors)
+
+    def test_formulario_recusa_png_com_extensao_correta_e_conteudo_jpeg(self):
+        buffer = BytesIO()
+        Image.new('RGB', (24, 24), 'white').save(buffer, format='JPEG')
+        arquivo = SimpleUploadedFile('falso.png', buffer.getvalue(), content_type='image/png')
+        formulario = FormularioConversao(
+            data={'tipo_conversao': 'png_para_pdf'},
+            files={'arquivo': arquivo},
+        )
+
+        self.assertFalse(formulario.is_valid())
+        self.assertIn('PNG', str(formulario.errors))
 
     def test_visitante_pode_abrir_conversor_e_preservar_tipo_valido(self):
         resposta = self.client.get(
@@ -322,6 +426,42 @@ class TestesConversoes(TestCase):
         self.assertEqual(resposta.status_code, 200)
         self.assertEqual(resposta['Content-Type'], 'application/pdf')
         self.assertIn('attachment;', resposta['Content-Disposition'])
+
+    def test_editor_e_exportacao_docx_exigem_login(self):
+        resposta_editor = self.client.get('/editor-word/')
+        resposta_exportacao = self.client.post(
+            '/editor-word/exportar/',
+            data=json.dumps({'blocos': [{'tipo': 'paragrafo', 'texto': 'anônimo'}]}),
+            content_type='application/json',
+        )
+
+        self.assertEqual(resposta_editor.status_code, 302)
+        self.assertEqual(resposta_exportacao.status_code, 302)
+        self.assertIn('/contas/entrar/', resposta_editor.url)
+        self.assertIn('/contas/entrar/', resposta_exportacao.url)
+
+    def test_editor_autenticado_exporta_docx(self):
+        from contas.models import Usuario
+
+        usuario = Usuario.objects.create_user(
+            email='editor@exemplo.com',
+            nome='Pessoa Editora',
+            password='SenhaPyPdf!12345',
+        )
+        self.client.force_login(usuario)
+
+        resposta_editor = self.client.get('/editor-word/')
+        resposta_exportacao = self.client.post(
+            '/editor-word/exportar/',
+            data=json.dumps({'blocos': [{'tipo': 'paragrafo', 'texto': 'Conteúdo revisado'}]}),
+            content_type='application/json',
+        )
+        conteudo_docx = b''.join(resposta_exportacao.streaming_content)
+
+        self.assertEqual(resposta_editor.status_code, 200)
+        self.assertEqual(resposta_exportacao.status_code, 200)
+        self.assertIn('officedocument.wordprocessingml.document', resposta_exportacao['Content-Type'])
+        self.assertEqual(Document(BytesIO(conteudo_docx)).paragraphs[0].text, 'Conteúdo revisado')
 
     def test_csrf_continua_obrigatorio_para_post_anonimo(self):
         cliente_com_csrf = Client(enforce_csrf_checks=True)
