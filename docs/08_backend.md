@@ -40,6 +40,7 @@ Referências: [autenticação Django](https://docs.djangoproject.com/en/6.1/topi
 - Definir timeout para biblioteca ou executável; DOCX → PDF tem 120 segundos. PDFium e pypdf permanecem no processo web, sem interrupção segura por timeout.
 - Fechar saídas temporárias em falhas; DOCX → PDF usa TemporaryDirectory. Planejar varredura de órfãos após falhas abruptas.
 - Medir e impor teto de 200 MiB aos arquivos gerados, incluindo PNG/JPG→PDF e PDF→DOCX em modo texto.
+- Os limites aplicados são configurações centrais: 15 MiB por arquivo, 30 MiB combinados na organização de PDFs, 15 páginas, 25 milhões de pixels por página, 200 MiB por saída, 100 MiB descompactados e 5.000 entradas por DOCX, além de 5.000 blocos no editor. Esses valores são limites iniciais do MVP, não capacidade comprovada de produção.
 - Não armazenar arquivos permanentemente nem criar histórico sem decisão da equipe.
 
 ## Respostas e implantação

@@ -8,7 +8,7 @@ Todo arquivo recebido é entrada não confiável. Extensão, nome, MIME informad
 
 As páginas do conversor, organização e proteção aceitam GET público; os POSTs que processam arquivos exigem sessão autenticada e CSRF. O formulário do servidor valida extensão, conteúdo e limites antes do serviço. O editor DOCX também exige autenticação. Nenhum arquivo é guardado na sessão; o resultado sai como download direto.
 
-As saídas são mantidas em arquivos temporários com fechamento em falhas; DOCX → PDF usa uma pasta temporária removida ao encerrar o processamento. Essa limpeza local não substitui monitoramento de arquivos órfãos após encerramento abrupto do processo. DOCX → PDF tem timeout de 120 segundos. PDFium e pypdf executam dentro do processo web, sem timeout próprio nem isolamento por processo.
+As saídas são mantidas em arquivos temporários com fechamento em falhas; DOCX → PDF usa uma pasta temporária removida ao encerrar o processamento. Os testes verificam o fechamento da saída quando o limite é excedido. Não há rotina global de remoção de temporários órfãos: sem diretório isolado e marcador de propriedade por tarefa, vários processos poderiam apagar um resultado ainda em uso. A limpeza após encerramento abrupto continua sendo uma tarefa de implantação que requer armazenamento e coordenação definidos. DOCX → PDF tem timeout de 120 segundos. PDFium e pypdf executam dentro do processo web, sem timeout próprio nem isolamento por processo.
 
 Os controles ainda necessários antes da implantação incluem limite de corpo no proxy, isolamento/timeout para parsers em processo, rate limit distribuído, controle de concorrência, limpeza de temporários após falhas abruptas e configuração segura de produção.
 

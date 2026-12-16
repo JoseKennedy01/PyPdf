@@ -1,5 +1,7 @@
 from io import BytesIO
 import json
+from tempfile import SpooledTemporaryFile
+from unittest.mock import patch
 import zipfile
 
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -7,9 +9,11 @@ from django.test import Client, TestCase, override_settings
 from PIL import Image
 from docx import Document
 from pypdf import PdfReader, PdfWriter
+from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
 
 from .excecoes import ErroArquivo
 from .forms import FormularioConversao
+from .forms_organizacao import FormularioProtecaoPDF
 from .servicos.conversores import (
     converter_jpg_para_pdf,
     converter_pdf_para_jpg,
@@ -33,6 +37,38 @@ def criar_pdf(quantidade_paginas=1):
     )
     for pagina in paginas:
         pagina.close()
+    return buffer.getvalue()
+
+
+def criar_pdf_com_texto(textos_por_pagina):
+    """Gera PDF de teste com texto ASCII selecionável e páginas opcionais vazias."""
+    escritor = PdfWriter()
+    for texto in textos_por_pagina:
+        pagina = escritor.add_blank_page(width=300, height=300)
+        if texto:
+            pagina[NameObject("/Resources")] = DictionaryObject({
+                NameObject("/Font"): DictionaryObject({
+                    NameObject("/F1"): DictionaryObject({
+                        NameObject("/Type"): NameObject("/Font"),
+                        NameObject("/Subtype"): NameObject("/Type1"),
+                        NameObject("/BaseFont"): NameObject("/Helvetica"),
+                    }),
+                }),
+            })
+            texto_pdf = texto.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
+            fluxo = DecodedStreamObject()
+            fluxo.set_data(f"BT /F1 12 Tf 20 250 Td ({texto_pdf}) Tj ET".encode("ascii"))
+            pagina[NameObject("/Contents")] = escritor._add_object(fluxo)
+    buffer = BytesIO()
+    escritor.write(buffer)
+    return buffer.getvalue()
+
+
+def criar_docx():
+    documento = Document()
+    documento.add_paragraph('Documento de teste')
+    buffer = BytesIO()
+    documento.save(buffer)
     return buffer.getvalue()
 
 
@@ -136,6 +172,32 @@ class TestesConversoes(TestCase):
         self.assertEqual(tipo, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document')
         self.assertIsNotNone(Document(saida))
         saida.close()
+
+    def test_pdf_para_docx_texto_preserva_texto_selecionavel_e_pagina_vazia(self):
+        arquivo = SimpleUploadedFile(
+            'texto.pdf',
+            criar_pdf_com_texto(['PyPdf (texto) - teste #8!', '', 'Terceira pagina']),
+            content_type='application/pdf',
+        )
+
+        saida, _, _ = converter_pdf_para_word(arquivo, modo='texto_editavel')
+        documento = Document(saida)
+        textos = [paragrafo.text for paragrafo in documento.paragraphs]
+
+        self.assertIn('PyPdf (texto) - teste #8!', textos)
+        self.assertIn('Terceira pagina', textos)
+        quebras = sum(
+            1 for paragrafo in documento.paragraphs
+            for quebra in paragrafo._p.xpath('.//w:br[@w:type="page"]')
+        )
+        self.assertEqual(quebras, 2)
+        saida.close()
+
+    def test_pdf_para_docx_texto_recusa_pdf_sem_texto_selecionavel(self):
+        arquivo = SimpleUploadedFile('vazio.pdf', criar_pdf(1), content_type='application/pdf')
+
+        with self.assertRaisesRegex(ErroArquivo, 'não tem texto selecionável'):
+            converter_pdf_para_word(arquivo, modo='texto_editavel')
 
     def test_docx_para_pdf_produz_pdf_valido(self):
         documento = Document()
@@ -243,6 +305,34 @@ class TestesConversoes(TestCase):
         self.assertEqual(len(PdfReader(saida).pages), 3)
         saida.close()
 
+    @override_settings(LIMITE_PAGINAS_PDF=2)
+    def test_operacao_juntar_recusa_total_de_paginas_acima_do_limite(self):
+        arquivos = [
+            SimpleUploadedFile('um.pdf', criar_pdf(1)),
+            SimpleUploadedFile('dois.pdf', criar_pdf(2)),
+        ]
+        with self.assertRaisesRegex(ErroArquivo, 'resultaria em 3 páginas'):
+            processar_arquivos_pdf('juntar', arquivos)
+
+    @override_settings(LIMITE_TOTAL_BYTES_PDF=1)
+    def test_operacao_juntar_recusa_tamanho_combinado_acima_do_limite(self):
+        arquivos = [
+            SimpleUploadedFile('um.pdf', criar_pdf()),
+            SimpleUploadedFile('dois.pdf', criar_pdf()),
+        ]
+        with self.assertRaisesRegex(ErroArquivo, 'tamanho total'):
+            processar_arquivos_pdf('juntar', arquivos)
+
+    def test_operacao_organizacao_recusa_selecao_de_pagina_repetida(self):
+        arquivo = SimpleUploadedFile('origem.pdf', criar_pdf(3))
+        with self.assertRaisesRegex(ErroArquivo, 'Não repita páginas'):
+            processar_arquivos_pdf('extrair', [arquivo], '1,1')
+
+    def test_operacao_organizacao_recusa_pdf_corrompido(self):
+        arquivo = SimpleUploadedFile('corrompido.pdf', b'%PDF-isto esta corrompido')
+        with self.assertRaises(ErroArquivo):
+            processar_arquivos_pdf('dividir', [arquivo])
+
     def test_operacoes_de_paginas_extrair_excluir_e_reordenar(self):
         arquivo = SimpleUploadedFile('origem.pdf', criar_pdf(3), content_type='application/pdf')
 
@@ -305,10 +395,76 @@ class TestesConversoes(TestCase):
         leitor = PdfReader(saida)
 
         self.assertTrue(leitor.is_encrypted)
+        self.assertEqual(leitor.trailer['/Encrypt']['/V'], 5)
         self.assertTrue(leitor.decrypt('SenhaSegura123!'))
+        self.assertFalse(leitor.decrypt('SenhaIncorreta!'))
         self.assertEqual(nome, 'documento-protegido.pdf')
         self.assertEqual(tipo, 'application/pdf')
         saida.close()
+
+    def test_protecao_pdf_aceita_limites_de_senha_e_recusa_tamanhos_invalidos(self):
+        for senha in ('12345678', 's' * 128):
+            arquivo = SimpleUploadedFile('origem.pdf', criar_pdf())
+            saida, _, _ = proteger_pdf_com_senha(arquivo, senha)
+            self.assertTrue(PdfReader(saida).is_encrypted)
+            saida.close()
+        for senha in ('1234567', 's' * 129):
+            with self.subTest(tamanho=len(senha)):
+                with self.assertRaisesRegex(ErroArquivo, 'entre 8 e 128'):
+                    proteger_pdf_com_senha(SimpleUploadedFile('origem.pdf', criar_pdf()), senha)
+
+    def test_protecao_pdf_recusa_arquivo_corrompido_com_erro_controlado(self):
+        arquivo = SimpleUploadedFile('privado.pdf', b'%PDF-conteudo-corrompido')
+
+        with self.assertRaisesRegex(ErroArquivo, 'Não foi possível proteger este PDF') as contexto:
+            proteger_pdf_com_senha(arquivo, 'SenhaSegura123!')
+        self.assertNotIn('privado.pdf', str(contexto.exception))
+
+    def test_formulario_protecao_recusa_confirmacao_divergente(self):
+        formulario = FormularioProtecaoPDF(data={
+            'senha': 'SenhaSegura123!',
+            'confirmar_senha': 'SenhaDiferente123!',
+        }, files={'arquivo': SimpleUploadedFile('origem.pdf', criar_pdf())})
+
+        self.assertFalse(formulario.is_valid())
+        self.assertIn('confirmar_senha', formulario.errors)
+
+    def test_protecao_fecha_saida_temporaria_quando_limite_e_excedido(self):
+        saida = SpooledTemporaryFile(mode='w+b')
+        with patch('conversoes.servicos.organizacao_pdf.SpooledTemporaryFile', return_value=saida):
+            with self.assertRaisesRegex(ErroArquivo, 'grande demais'):
+                with override_settings(LIMITE_BYTES_RESULTADO=1):
+                    proteger_pdf_com_senha(SimpleUploadedFile('origem.pdf', criar_pdf()), 'SenhaSegura123!')
+        self.assertTrue(saida.closed)
+
+    def test_validacao_docx_aceita_documento_gerado_e_recusa_zip_invalido(self):
+        validar_arquivo(SimpleUploadedFile('documento.docx', criar_docx()), 'docx')
+        casos_invalidos = (
+            ('renomeado.docx', b'isto nao e zip'),
+            ('documento.zip', criar_docx()),
+        )
+        for nome, dados in casos_invalidos:
+            with self.subTest(nome=nome):
+                with self.assertRaises(ErroArquivo):
+                    validar_arquivo(SimpleUploadedFile(nome, dados), 'docx')
+
+    def test_validacao_docx_recusa_zip_sem_componentes_obrigatorios_e_xml_ruim(self):
+        incompleto = BytesIO()
+        with zipfile.ZipFile(incompleto, 'w') as pacote:
+            pacote.writestr('word/document.xml', '<document/>')
+        corrompido = BytesIO()
+        with zipfile.ZipFile(corrompido, 'w') as pacote:
+            pacote.writestr('[Content_Types].xml', '<Types/>')
+            pacote.writestr('_rels/.rels', '<Relationships/>')
+            pacote.writestr('word/document.xml', '<document>')
+        for dados in (incompleto.getvalue(), corrompido.getvalue()):
+            with self.assertRaises(ErroArquivo):
+                validar_arquivo(SimpleUploadedFile('documento.docx', dados), 'docx')
+
+    @override_settings(LIMITE_BYTES_DOCX_DESCOMPACTADO=10)
+    def test_validacao_docx_recusa_limite_descompactado(self):
+        with self.assertRaisesRegex(ErroArquivo, 'incompleto ou inválido'):
+            validar_arquivo(SimpleUploadedFile('documento.docx', criar_docx()), 'docx')
 
     def test_pagina_proteger_pdf_e_publica_mas_post_exige_login(self):
         resposta = self.client.get('/proteger-pdf/')

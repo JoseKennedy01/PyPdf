@@ -52,7 +52,7 @@ As conversões e o editor estão integrados ao front-end e ao back-end do projet
 
 PDF → PNG/JPG é renderização, não extração de texto. DPI alto melhora definição, mas aumenta CPU, memória e saída. O protótipo usa 150 DPI e 15 páginas; JPG usa qualidade 90. Esses valores devem ser medidos com amostras e ajustados antes de aprovação pública.
 
-PDF → Word/Excel varia com o documento. PDFs com texto selecionável são necessários para a extração atual; scans exigem OCR. Não prometer layout idêntico; validar com amostras e permitir revisão manual.
+PDF → Word/Excel varia com o documento. PDFs com texto selecionável são necessários para a extração atual; scans exigem OCR. O modo de texto do PDF → DOCX gera parágrafos a partir das linhas extraídas e mantém quebras entre páginas; páginas sem texto não geram parágrafos. Caracteres dependem do mapeamento de fontes presente no PDF. Não prometer OCR, layout idêntico ou reconstrução perfeita; validar com amostras e permitir revisão manual.
 
 O editor DOCX carrega parágrafos, títulos e texto de tabelas para uma área editável no navegador. Negrito, itálico, sublinhado, títulos e listas podem ser exportados. Imagens, comentários, colunas e formatação avançada do arquivo de origem não são preservados. O documento não fica salvo na conta; não há colaboração em tempo real.
 

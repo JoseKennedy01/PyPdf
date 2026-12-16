@@ -1,5 +1,6 @@
 import json
 
+from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import redirect_to_login
 from django.http import FileResponse, JsonResponse
@@ -150,7 +151,7 @@ def exportar_word_editado(request):
     try:
         dados = json.loads(request.body)
         blocos = dados.get('blocos', [])
-        if not isinstance(blocos, list) or len(blocos) > 5000:
+        if not isinstance(blocos, list) or len(blocos) > settings.LIMITE_BLOCOS_EDITOR_DOCX:
             return JsonResponse({'erro': 'O documento tem blocos demais para exportar.'}, status=400)
         blocos_validos = []
         for bloco in blocos:
