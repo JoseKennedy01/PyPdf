@@ -1,5 +1,6 @@
 import warnings
 import zipfile
+from xml.etree import ElementTree
 
 from django.conf import settings
 from PIL import Image, UnidentifiedImageError
@@ -69,12 +70,25 @@ def validar_arquivo(arquivo, tipo_esperado):
             with zipfile.ZipFile(arquivo) as pacote:
                 membros = pacote.infolist()
                 tamanho_descompactado = sum(membro.file_size for membro in membros)
-                if (len(membros) > 5000 or tamanho_descompactado > 100 * 1024 * 1024
-                        or 'word/document.xml' not in pacote.namelist() or pacote.testzip() is not None):
+                nomes = [membro.filename for membro in membros]
+                obrigatorios = {'[Content_Types].xml', '_rels/.rels', 'word/document.xml'}
+                if (len(membros) > settings.LIMITE_ENTRADAS_DOCX
+                        or tamanho_descompactado > settings.LIMITE_BYTES_DOCX_DESCOMPACTADO
+                        or not obrigatorios.issubset(nomes)
+                        or len(set(nomes)) != len(nomes)
+                        or pacote.testzip() is not None):
+                    raise ErroArquivo('O documento do Word está incompleto ou inválido.')
+                raiz_tipos = ElementTree.fromstring(pacote.read('[Content_Types].xml'))
+                raiz_relacoes = ElementTree.fromstring(pacote.read('_rels/.rels'))
+                raiz_documento = ElementTree.fromstring(pacote.read('word/document.xml'))
+                if (raiz_tipos.tag != '{http://schemas.openxmlformats.org/package/2006/content-types}Types'
+                        or raiz_relacoes.tag != '{http://schemas.openxmlformats.org/package/2006/relationships}Relationships'
+                        or raiz_documento.tag != '{http://schemas.openxmlformats.org/wordprocessingml/2006/main}document'):
                     raise ErroArquivo('O documento do Word está incompleto ou inválido.')
         except ErroArquivo:
             raise
-        except (zipfile.BadZipFile, OSError, NotImplementedError, RuntimeError) as erro:
+        except (zipfile.BadZipFile, OSError, NotImplementedError, RuntimeError, KeyError,
+                ElementTree.ParseError) as erro:
             raise ErroArquivo('O documento do Word está inválido.') from erro
         finally:
             arquivo.seek(0)
