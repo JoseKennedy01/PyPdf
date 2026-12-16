@@ -23,6 +23,7 @@
 
     function atualizarResumoArquivos() {
         const selecionados = [...arquivos.files];
+        resumo.classList.toggle("resumo-arquivo--selecionado", selecionados.length > 0);
         if (!selecionados.length) {
             resumo.textContent = "Nenhum arquivo escolhido.";
             return;

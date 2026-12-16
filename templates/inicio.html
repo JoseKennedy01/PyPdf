@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block titulo %}PyPdf | Conversão de documentos{% endblock %}
+{% block titulo %}PyPdf | Ferramentas para seus documentos{% endblock %}
 
 {% block estilos %}
     <link rel="stylesheet" href="{% static 'css/conversor.css' %}">
@@ -16,55 +16,74 @@
 {% endblock %}
 
 {% block conteudo %}
-    <section class="inicio" aria-labelledby="titulo-inicio">
-        <header class="inicio__apresentacao">
+    <div class="inicio">
+        <section class="inicio__apresentacao" aria-labelledby="titulo-inicio">
             <div class="inicio__texto">
-                <p class="inicio__etiqueta"><span aria-hidden="true">✦</span> Conversão simples e direta</p>
-                <h1 id="titulo-inicio">Converta e organize seus arquivos, sem rodeios.</h1>
+                <p class="inicio__etiqueta"><span aria-hidden="true">●</span> PDF, imagens e Word</p>
+                <h1 id="titulo-inicio">Seus documentos, prontos para seguir.</h1>
                 <p class="inicio__descricao">
-                    PDF, imagens e Word: escolha a ferramenta, confira os limites e baixe o resultado. Você só precisa entrar para processar um arquivo.
+                    Converta, organize ou edite seus arquivos em poucos passos. Explore as ferramentas e escolha a que resolve sua tarefa.
                 </p>
                 <div class="inicio__acoes">
-                    <a class="inicio__botao inicio__botao--principal" href="#iniciar-conversao">
-                        Explorar conversor <span aria-hidden="true">↓</span>
+                    <a class="inicio__botao inicio__botao--principal" href="#ferramentas">
+                        Ver ferramentas <span aria-hidden="true">↘</span>
                     </a>
-                    {% if not user.is_authenticated %}
-                        <a class="inicio__botao inicio__botao--secundario" href="{% url 'contas:entrar' %}">
-                            Já tenho conta
-                        </a>
-                    {% endif %}
+                    <a class="inicio__botao inicio__botao--secundario" href="#como-funciona">
+                        Como funciona
+                    </a>
                 </div>
+                <p class="inicio__nota-acesso">Você só precisa entrar quando for processar um arquivo.</p>
             </div>
 
             <div class="inicio__ilustracao" aria-hidden="true">
-                <div class="inicio__arquivo inicio__arquivo--pdf"><span>PDF</span><i></i><i></i><i></i></div>
-                <span class="inicio__seta">➜</span>
-                <div class="inicio__arquivo inicio__arquivo--png"><span>PNG</span><i></i><i></i></div>
+                <div class="inicio__mockup">
+                    <div class="inicio__mockup-topo">
+                        <span class="inicio__marca-mini">P</span>
+                        <span>PyPdf <i>·</i> Ferramentas</span>
+                        <span class="inicio__mockup-menu">•••</span>
+                    </div>
+                    <div class="inicio__mockup-corpo">
+                        <p>ESCOLHA UMA CONVERSÃO</p>
+                        <div class="inicio__mockup-opcoes">
+                            <span class="inicio__formato inicio__formato--origem">PDF</span>
+                            <span class="inicio__mockup-seta">→</span>
+                            <span class="inicio__formato inicio__formato--destino">Word</span>
+                        </div>
+                        <div class="inicio__mockup-arquivo">
+                            <span class="inicio__miniatura-pdf">PDF</span>
+                            <span class="inicio__linhas-arquivo"><i></i><i></i><i></i></span>
+                            <span class="inicio__check" aria-hidden="true">✓</span>
+                        </div>
+                        <div class="inicio__mockup-rodape">
+                            <span>Até 15 MB</span>
+                            <span>PDFs até 15 páginas</span>
+                        </div>
+                    </div>
+                </div>
+                <span class="inicio__selo inicio__selo--um">PNG</span>
+                <span class="inicio__selo inicio__selo--dois">DOCX</span>
                 <span class="inicio__brilho inicio__brilho--um"></span>
                 <span class="inicio__brilho inicio__brilho--dois"></span>
             </div>
-        </header>
-
-        <section class="inicio__passos" aria-labelledby="titulo-passos">
-            <p class="inicio__sobretitulo">Como funciona</p>
-            <h2 id="titulo-passos">Três passos, sem surpresas</h2>
-            <ol>
-                <li><span>1</span><div><h3>Escolha o formato</h3><p>Selecione uma das conversões disponíveis.</p></div></li>
-                <li><span>2</span><div><h3>Entre e envie o arquivo</h3><p>É preciso uma conta para processar. Arquivos até 15 MB; PDFs com até 15 páginas.</p></div></li>
-                <li><span>3</span><div><h3>Baixe o resultado</h3><p>O navegador inicia o download quando o processamento termina.</p></div></li>
-            </ol>
         </section>
 
-        <section class="inicio__recursos" aria-labelledby="titulo-recursos">
+        <section class="inicio__resumo" aria-label="Resumo das ferramentas">
+            <div><strong>06</strong><span>conversões de arquivo</span></div>
+            <div><strong>02</strong><span>ferramentas para PDF</span></div>
+            <div><strong>15 MB</strong><span>limite por arquivo</span></div>
+        </section>
+
+        <section class="inicio__recursos" id="ferramentas" aria-labelledby="titulo-recursos">
             <div class="inicio__secao-cabecalho">
                 <div>
-                    <p class="inicio__sobretitulo">Ferramentas disponíveis</p>
-                    <h2 id="titulo-recursos">O que você pode converter</h2>
+                    <p class="inicio__sobretitulo">Ferramentas</p>
+                    <h2 id="titulo-recursos">Encontre o próximo passo do seu arquivo.</h2>
                 </div>
-                <p>Estas são as operações implementadas no MVP.</p>
+                <p>Veja o que cada ferramenta faz antes de começar.</p>
             </div>
+
             <div class="inicio__busca">
-                <label for="busca-ferramentas">Encontrar uma ferramenta</label>
+                <label for="busca-ferramentas">Buscar ferramentas</label>
                 <input id="busca-ferramentas" type="search" placeholder="Ex.: PDF para Word" autocomplete="off" aria-describedby="resultado-busca-ferramentas">
                 <div class="inicio__filtros" role="group" aria-label="Filtrar ferramentas por formato">
                     <button type="button" data-filtro-ferramentas="todas" aria-pressed="true">Todas</button>
@@ -73,118 +92,124 @@
                 </div>
                 <p id="resultado-busca-ferramentas" class="inicio__resultado-busca" aria-live="polite">Oito ferramentas disponíveis.</p>
             </div>
+
             <h3 class="inicio__grupo-titulo">PDF e imagens</h3>
             <div class="inicio__grade-recursos" data-grupo-ferramentas>
                 <article class="inicio__recurso inicio__recurso--pdf" data-categoria-ferramenta="pdf-imagens">
                     <span class="inicio__icone" aria-hidden="true">PDF</span>
-                    <div>
-                        <h3>PDF para PNG</h3>
-                        <p>Uma imagem por página. PDFs com várias páginas são entregues em um arquivo ZIP.</p>
-                    </div>
-                    <a href="?tipo_conversao=pdf_para_png#iniciar-conversao" aria-label="Escolher conversão de PDF para PNG">Experimentar <span aria-hidden="true">→</span></a>
+                    <div><h3>PDF para PNG</h3><p>Uma imagem PNG por página. Várias páginas são entregues em ZIP.</p></div>
+                    <a href="?tipo_conversao=pdf_para_png#iniciar-conversao" aria-label="Escolher conversão de PDF para PNG">Experimentar <span aria-hidden="true">↗</span></a>
                 </article>
                 <article class="inicio__recurso inicio__recurso--pdf" data-categoria-ferramenta="pdf-imagens">
                     <span class="inicio__icone" aria-hidden="true">PDF</span>
-                    <div><h3>PDF para JPG</h3><p>Uma imagem JPG por página; PDFs com várias páginas são entregues em ZIP.</p></div>
-                    <a href="?tipo_conversao=pdf_para_jpg#iniciar-conversao" aria-label="Escolher conversão de PDF para JPG">Experimentar <span aria-hidden="true">→</span></a>
+                    <div><h3>PDF para JPG</h3><p>Uma imagem JPG por página. Várias páginas são entregues em ZIP.</p></div>
+                    <a href="?tipo_conversao=pdf_para_jpg#iniciar-conversao" aria-label="Escolher conversão de PDF para JPG">Experimentar <span aria-hidden="true">↗</span></a>
                 </article>
                 <article class="inicio__recurso inicio__recurso--png" data-categoria-ferramenta="pdf-imagens">
                     <span class="inicio__icone" aria-hidden="true">PNG</span>
-                    <div>
-                        <h3>PNG para PDF</h3>
-                        <p>Converta uma imagem PNG válida em um PDF de uma página.</p>
-                    </div>
-                    <a href="?tipo_conversao=png_para_pdf#iniciar-conversao" aria-label="Escolher conversão de PNG para PDF">Experimentar <span aria-hidden="true">→</span></a>
+                    <div><h3>PNG para PDF</h3><p>Transforme uma imagem PNG em um PDF de uma página.</p></div>
+                    <a href="?tipo_conversao=png_para_pdf#iniciar-conversao" aria-label="Escolher conversão de PNG para PDF">Experimentar <span aria-hidden="true">↗</span></a>
                 </article>
                 <article class="inicio__recurso inicio__recurso--png" data-categoria-ferramenta="pdf-imagens">
                     <span class="inicio__icone" aria-hidden="true">JPG</span>
-                    <div><h3>JPG para PDF</h3><p>Converta uma imagem JPG válida em um PDF de uma página.</p></div>
-                    <a href="?tipo_conversao=jpg_para_pdf#iniciar-conversao" aria-label="Escolher conversão de JPG para PDF">Experimentar <span aria-hidden="true">→</span></a>
+                    <div><h3>JPG para PDF</h3><p>Transforme uma imagem JPG em um PDF de uma página.</p></div>
+                    <a href="?tipo_conversao=jpg_para_pdf#iniciar-conversao" aria-label="Escolher conversão de JPG para PDF">Experimentar <span aria-hidden="true">↗</span></a>
                 </article>
             </div>
+
             <h3 class="inicio__grupo-titulo">Documentos Word</h3>
-            <div class="inicio__grade-recursos" data-grupo-ferramentas>
+            <div class="inicio__grade-recursos inicio__grade-recursos--word" data-grupo-ferramentas>
                 <article class="inicio__recurso inicio__recurso--pdf" data-categoria-ferramenta="word">
                     <span class="inicio__icone" aria-hidden="true">PDF</span>
-                    <div><h3>PDF para Word</h3><p>Escolha preservar a aparência das páginas ou extrair texto editável com layout aproximado.</p></div>
-                    <a href="?tipo_conversao=pdf_para_word#iniciar-conversao" aria-label="Escolher conversão de PDF para Word">Experimentar <span aria-hidden="true">→</span></a>
+                    <div><h3>PDF para Word</h3><p>Preserve a aparência da página ou extraia o texto com layout aproximado.</p></div>
+                    <a href="?tipo_conversao=pdf_para_word#iniciar-conversao" aria-label="Escolher conversão de PDF para Word">Experimentar <span aria-hidden="true">↗</span></a>
                 </article>
-                <article class="inicio__recurso inicio__recurso--png" data-categoria-ferramenta="word">
+                <article class="inicio__recurso inicio__recurso--docx" data-categoria-ferramenta="word">
                     <span class="inicio__icone" aria-hidden="true">DOCX</span>
-                    <div><h3>Word para PDF</h3><p>Renderiza o DOCX mantendo melhor a paginação, alinhamento, cores e imagens.</p></div>
-                    <a href="?tipo_conversao=word_para_pdf#iniciar-conversao" aria-label="Escolher conversão de Word para PDF">Experimentar <span aria-hidden="true">→</span></a>
+                    <div><h3>Word para PDF</h3><p>Converta um DOCX mantendo melhor paginação, alinhamento, cores e imagens.</p></div>
+                    <a href="?tipo_conversao=word_para_pdf#iniciar-conversao" aria-label="Escolher conversão de Word para PDF">Experimentar <span aria-hidden="true">↗</span></a>
                 </article>
             </div>
-            <p class="inicio__limite-produto">PDF→Word pode preservar páginas como imagens ou extrair texto com layout aproximado. PDFs escaneados não geram texto editável sem OCR. O limite atual para PDFs é de 15 páginas; todos os arquivos têm limite de 15 MB.</p>
+            <p class="inicio__limite-produto">PDFs escaneados não geram texto editável sem OCR. O modo visual de PDF para Word mantém as páginas como imagem; a extração editável pode alterar o layout.</p>
         </section>
 
-        <section class="inicio__informacoes" aria-labelledby="titulo-informacoes">
-            <div>
-                <p class="inicio__sobretitulo">Antes de começar</p>
-                <h2 id="titulo-informacoes">Simples de usar, com limites claros</h2>
-                <p>As conversões são processadas para download direto. O MVP não mantém histórico de arquivos. O tamanho máximo é 15 MB e PDFs podem ter até 15 páginas.</p>
+        <section class="inicio__passos" id="como-funciona" aria-labelledby="titulo-passos">
+            <div class="inicio__passos-intro">
+                <p class="inicio__sobretitulo">Como funciona</p>
+                <h2 id="titulo-passos">Três passos, sem surpresas.</h2>
+                <p>Você pode conhecer as ferramentas primeiro. O login aparece quando for hora de processar.</p>
             </div>
-            <details>
-                <summary>Preciso criar uma conta para converter?</summary>
-                <p>Você pode explorar as seis conversões, Organizar PDF e Proteger PDF sem cadastro. Para enviar um arquivo e processá-lo, entre ou crie uma conta. O editor Word também exige login.</p>
-            </details>
-            <details>
-                <summary>O PDF para Word mantém o mesmo layout?</summary>
-                <p>O modo visual mantém as páginas como imagens, então o texto não fica editável. A extração editável reorganiza o conteúdo e pode alterar o layout. PDFs escaneados precisam de OCR, que ainda não está disponível.</p>
-            </details>
-            <details>
-                <summary>O PyPdf guarda meus arquivos?</summary>
-                <p>O MVP não tem histórico nem armazenamento de documentos na conta. O resultado é enviado diretamente para download durante a conversão.</p>
-            </details>
+            <ol>
+                <li><span>01</span><div><h3>Escolha uma ferramenta</h3><p>Confira os formatos aceitos e o resultado esperado.</p></div></li>
+                <li><span>02</span><div><h3>Entre e envie seu arquivo</h3><p>O limite é 15 MB por arquivo e 15 páginas para PDFs.</p></div></li>
+                <li><span>03</span><div><h3>Baixe o resultado</h3><p>Quando o processamento terminar, o download começa.</p></div></li>
+            </ol>
         </section>
 
-        <section class="inicio__recursos" aria-labelledby="titulo-organizacao">
+        <section class="inicio__recursos inicio__pdf" aria-labelledby="titulo-organizacao">
             <div class="inicio__secao-cabecalho">
                 <div>
-                    <p class="inicio__sobretitulo">Ferramentas para PDF</p>
-                    <h2 id="titulo-organizacao">Organize as páginas do seu documento</h2>
+                    <p class="inicio__sobretitulo">Mais ferramentas para PDF</p>
+                    <h2 id="titulo-organizacao">Organize páginas ou proteja o documento.</h2>
                 </div>
-                <p>Explore as ferramentas sem entrar. O processamento exige uma conta.</p>
+                <p>Explore as opções sem entrar. Para processar, é necessário autenticar-se.</p>
             </div>
-            <div class="inicio__grade-recursos">
+            <div class="inicio__grade-recursos inicio__grade-recursos--dupla">
                 <article class="inicio__recurso inicio__recurso--pdf" data-categoria-ferramenta="pdf-imagens">
                     <span class="inicio__icone" aria-hidden="true">PDF</span>
-                    <div><h3>Juntar, dividir e organizar páginas</h3><p>Exporte páginas, exclua ou reorganize por número, e divida cada página em um PDF. Os elementos originais são preservados.</p></div>
-                    <a href="{% url 'conversoes:organizar_pdf' %}">Abrir ferramentas <span aria-hidden="true">→</span></a>
+                    <div><h3>Organizar PDF</h3><p>Junte arquivos, divida páginas, extraia, exclua ou reorganize páginas.</p></div>
+                    <a href="{% url 'conversoes:organizar_pdf' %}">Ver opções <span aria-hidden="true">↗</span></a>
                 </article>
-                <article class="inicio__recurso inicio__recurso--png" data-categoria-ferramenta="pdf-imagens">
+                <article class="inicio__recurso inicio__recurso--proteção" data-categoria-ferramenta="pdf-imagens">
                     <span class="inicio__icone" aria-hidden="true">PDF</span>
-                    <div><h3>Proteger PDF com senha</h3><p>Criptografe o documento com uma senha de abertura AES-256.</p></div>
-                    <a href="{% url 'conversoes:proteger_pdf' %}">Proteger arquivo <span aria-hidden="true">→</span></a>
+                    <div><h3>Proteger PDF</h3><p>Criptografe o arquivo com uma senha de abertura AES-256.</p></div>
+                    <a href="{% url 'conversoes:proteger_pdf' %}">Ver opções <span aria-hidden="true">↗</span></a>
                 </article>
             </div>
         </section>
 
         <section class="inicio__editor" aria-labelledby="titulo-editor-word">
-            <div>
-                <p class="inicio__sobretitulo">Área de edição</p>
-                <h2 id="titulo-editor-word">Edite o texto do seu Word</h2>
-                <p>Abra um DOCX, ajuste parágrafos, títulos e listas e baixe uma nova cópia. O editor não salva documentos na sua conta e não oferece colaboração em tempo real.</p>
+            <div class="inicio__editor-texto">
+                <p class="inicio__sobretitulo">Área editável</p>
+                <h2 id="titulo-editor-word">Faça ajustes no seu documento Word.</h2>
+                <p>Edite texto, títulos e listas no navegador e baixe uma nova cópia. O editor não salva documentos nem oferece colaboração em tempo real.</p>
+                <a class="inicio__link-editor" href="{% url 'conversoes:editor_word' %}">Conhecer o editor <span aria-hidden="true">↗</span></a>
             </div>
-            <a class="inicio__botao inicio__botao--principal" href="{% url 'conversoes:editor_word' %}">Abrir editor Word <span aria-hidden="true">→</span></a>
+            <div class="inicio__editor-cartao" aria-hidden="true">
+                <span>DOCX</span><i></i><i></i><i></i><i></i><i></i>
+                <strong>Seu texto, no seu ritmo.</strong>
+            </div>
+        </section>
+
+        <section class="inicio__informacoes" aria-labelledby="titulo-informacoes">
+            <div class="inicio__informacoes-intro">
+                <p class="inicio__sobretitulo">Antes de começar</p>
+                <h2 id="titulo-informacoes">Respostas diretas.</h2>
+                <p>Os limites e o que acontece com seus arquivos estão explicados aqui.</p>
+            </div>
+            <details>
+                <summary>Preciso criar uma conta para usar o PyPdf?</summary>
+                <p>Você pode explorar as ferramentas sem cadastro. Para enviar um arquivo e processá-lo, entre ou crie uma conta.</p>
+            </details>
+            <details>
+                <summary>O que acontece com meus arquivos?</summary>
+                <p>O MVP não mantém histórico nem armazenamento de documentos na conta. O resultado é enviado diretamente para download.</p>
+            </details>
+            <details>
+                <summary>O PDF para Word mantém o layout?</summary>
+                <p>O modo visual mantém cada página como imagem, então o texto não fica editável. A extração de texto pode alterar o layout. PDFs escaneados precisam de OCR, que não está disponível.</p>
+            </details>
         </section>
 
         <section class="conversor inicio__conversor" id="iniciar-conversao" aria-labelledby="titulo-conversor">
             <header class="conversor__cabecalho">
-                <p class="conversor__etiqueta">Explore antes de entrar</p>
-                <h2 id="titulo-conversor">Prepare sua conversão</h2>
-                <p>Escolha uma operação e consulte os formatos aceitos. Para enviar o arquivo e baixar o resultado, é necessário entrar.</p>
+                <p class="conversor__etiqueta">Comece por aqui</p>
+                <h2 id="titulo-conversor">Prepare sua conversão.</h2>
+                <p>Escolha uma operação e consulte os formatos aceitos. Você entrará quando for enviar o arquivo.</p>
             </header>
 
-            <form
-                class="formulario-conversor"
-                id="formulario-conversao"
-                method="post"
-                action="{% url 'conversoes:conversor' %}"
-                enctype="multipart/form-data"
-            >
+            <form class="formulario-conversor" id="formulario-conversao" method="post" action="{% url 'conversoes:conversor' %}" enctype="multipart/form-data">
                 {% csrf_token %}
-
                 <div class="campo-conversor">
                     <label for="tipo_conversao">Tipo de conversão</label>
                     <select name="tipo_conversao" id="tipo_conversao" required>
@@ -208,34 +233,24 @@
                         <option value="preservar_visual" {% if request.GET.modo_pdf_word != 'texto_editavel' %}selected{% endif %}>Preservar aparência (páginas como imagem)</option>
                         <option value="texto_editavel" {% if request.GET.modo_pdf_word == 'texto_editavel' %}selected{% endif %}>Extrair texto editável (layout aproximado)</option>
                     </select>
-                    <p class="ajuda-conversor">A opção visual mantém cores, fontes e posicionamento; o texto dentro das páginas não poderá ser editado.</p>
+                    <p class="ajuda-conversor">O modo visual mantém cores e posicionamento; o texto das páginas não poderá ser editado.</p>
                 </div>
 
                 <div class="campo-conversor">
                     <label for="arquivo">Arquivo</label>
-                    <input
-                        class="entrada-arquivo"
-                        type="file"
-                        name="arquivo"
-                        id="arquivo"
-                        accept=".pdf,.png,.jpg,.jpeg,.docx,application/pdf,image/png,image/jpeg,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-                        aria-describedby="ajuda-arquivo resumo-arquivo"
-                        required
-                    >
+                    <input class="entrada-arquivo" type="file" name="arquivo" id="arquivo" accept=".pdf,.png,.jpg,.jpeg,.docx,application/pdf,image/png,image/jpeg,application/vnd.openxmlformats-officedocument.wordprocessingml.document" aria-describedby="ajuda-arquivo resumo-arquivo" required>
                     <p class="ajuda-conversor" id="ajuda-arquivo">Aceita PDF, PNG, JPG ou Word .docx. Limite de 15 MB por arquivo; PDFs podem ter até 15 páginas.</p>
                     <p class="resumo-arquivo" id="resumo-arquivo" aria-live="polite">Nenhum arquivo escolhido.</p>
                     <p class="erro-campo-conversor" id="erro-validacao-navegador" role="alert" hidden></p>
                 </div>
 
-                <p class="nota-validacao">
-                    O servidor confere o tamanho e o conteúdo do arquivo antes de converter.
-                </p>
+                <p class="nota-validacao">O servidor confere o tamanho e o conteúdo do arquivo antes de converter.</p>
                 {% if user.is_authenticated %}
                     <button class="botao-conversor" type="submit">Converter arquivo</button>
                     <p class="estado-processamento" id="estado-processamento" role="status" aria-live="polite" hidden></p>
                 {% else %}
                     <div class="aviso-retorno-conversor" role="note">
-                        <p>Para iniciar o processamento, entre ou crie uma conta. O arquivo escolhido não fica guardado durante o login; selecione-o novamente ao voltar.</p>
+                        <p>Para processar, entre ou crie uma conta. A escolha da ferramenta será lembrada, mas selecione o arquivo novamente ao voltar.</p>
                         <div class="acoes-autenticacao-conversor">
                             <a class="botao-conversor link-autenticacao-conversor" href="{% url 'contas:entrar' %}?next={% url 'conversoes:conversor' %}" data-url-autenticacao="{% url 'contas:entrar' %}">Converter arquivo</a>
                             <a class="link-cadastro-conversor" href="{% url 'contas:cadastro' %}?next={% url 'conversoes:conversor' %}" data-url-autenticacao="{% url 'contas:cadastro' %}">Criar conta</a>
@@ -244,7 +259,7 @@
                 {% endif %}
             </form>
         </section>
-
+    </div>
 {% endblock %}
 
 {% block scripts %}

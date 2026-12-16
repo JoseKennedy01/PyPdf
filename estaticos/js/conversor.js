@@ -113,6 +113,7 @@
     );
 
     function atualizarResumo(arquivo) {
+        resumoArquivo.classList.toggle("resumo-arquivo--selecionado", Boolean(arquivo));
         if (!arquivo) {
             resumoArquivo.textContent = "Nenhum arquivo escolhido.";
             return;
@@ -220,6 +221,9 @@
 
     function mostrarErro(mensagem, campos) {
         erroNavegador.textContent = mensagem;
+        erroNavegador.classList.remove("erro-campo-conversor--feedback");
+        void erroNavegador.offsetWidth;
+        erroNavegador.classList.add("erro-campo-conversor--feedback");
         erroNavegador.hidden = false;
 
         for (const campo of camposRelacionados) {
@@ -245,6 +249,7 @@
 
     function limparErroNavegador() {
         erroNavegador.textContent = "";
+        erroNavegador.classList.remove("erro-campo-conversor--feedback");
         erroNavegador.hidden = true;
 
         for (const campo of camposRelacionados) {
