@@ -74,7 +74,8 @@ a:hover { color: var(--cor-cta); }
 .cabecalho__acoes { gap: .45rem; }
 .alternar-tema, .navegacao__formulario button { min-height: 2.6rem; border-radius: .65rem; }
 .alternar-tema:hover, .navegacao__formulario button:hover { border-color: var(--cor-acento); background: var(--cor-superficie-suave); }
-.alternar-tema__icone { color: var(--cor-primaria); }
+.alternar-tema__icone { display: inline-block; color: var(--cor-primaria); transition: transform 180ms var(--movimento-suave); }
+.alternar-tema:hover .alternar-tema__icone { transform: rotate(-12deg) scale(1.08); }
 .acao-conta--destaque { color: var(--cor-cta-texto); background: var(--cor-cta); }
 .acao-conta--destaque:hover { color: var(--cor-cta-texto); background: var(--cor-acento); transform: translateY(-1px); }
 
@@ -273,7 +274,10 @@ a:hover { color: var(--cor-cta); }
 .entrada-arquivo::file-selector-button { min-height: 2.5rem; margin-inline-end: .7rem; padding: .45rem .75rem; border: 1px solid #b6ceca; border-radius: .5rem; color: #0f3d3e; background: #e4efeb; font: inherit; font-size: .84rem; font-weight: 700; cursor: pointer; }
 .ajuda-conversor, .resumo-arquivo, .nota-validacao { margin: 0; color: var(--cor-texto-secundario); font-size: .84rem; line-height: 1.55; }
 .resumo-arquivo { min-height: 1.5rem; padding: .45rem .6rem; border-radius: .45rem; background: var(--cor-superficie-suave); overflow-wrap: anywhere; }
+.resumo-arquivo--selecionado { color: var(--cor-cta); background: #e4efeb; animation: confirmar-arquivo 240ms var(--movimento-suave) both; }
 .erro-conversor, .erro-campo-conversor, .erro-formulario, .erro-campo, .editor-word__erro { color: #8b2d22; }
+.erro-conversor, .erro-formulario, .editor-word__erro { animation: chegar 220ms var(--movimento-suave) both; }
+.erro-campo-conversor--feedback { animation: aviso-erro 220ms ease-out both; }
 .aviso-retorno-conversor { padding: .95rem 1rem; border: 1px solid var(--cor-borda); border-inline-start: 3px solid var(--cor-primaria); border-radius: .7rem; color: var(--cor-texto); background: var(--cor-superficie-suave); }
 .aviso-retorno-conversor p { margin: 0; font-size: .9rem; line-height: 1.6; }
 .acoes-autenticacao-conversor { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; margin-block-start: .8rem; }
@@ -295,6 +299,8 @@ a:hover { color: var(--cor-cta); }
 .botao-conversor:hover, .botao-conta:hover, .editor-word__botao:hover { color: var(--cor-cta-texto); background: var(--cor-acento); transform: translateY(-1px); }
 .botao-conversor:active, .botao-conta:active, .editor-word__botao:active { transform: translateY(0); }
 .estado-processamento { padding: .7rem .8rem; border-radius: .6rem; color: var(--cor-cta); background: #e4efeb; }
+.estado-processamento:not([hidden]) { display: flex; align-items: center; gap: .65rem; animation: chegar 180ms var(--movimento-suave) both; }
+.estado-processamento:not([hidden])::before { width: 1rem; height: 1rem; flex: 0 0 1rem; border: 2px solid currentColor; border-inline-end-color: transparent; border-radius: 50%; animation: girar 700ms linear infinite; content: ""; }
 .resultado-esperado { margin-block-start: 1rem; }
 .resultado-esperado h2 { margin: 0; font-size: 1rem; }
 .resultado-esperado p { margin: .5rem 0 0; color: var(--cor-texto-secundario); }
@@ -323,7 +329,7 @@ a:hover { color: var(--cor-cta); }
 .editor-word__acoes { flex-wrap: wrap; }
 .editor-word__limite { color: var(--cor-texto-secundario); line-height: 1.6; }
 
-.mensagem { border-color: var(--cor-borda); border-radius: .7rem; background: var(--cor-superficie); }
+.mensagem { border-color: var(--cor-borda); border-radius: .7rem; background: var(--cor-superficie); animation: chegar 220ms var(--movimento-suave) both; }
 .mensagem--success { color: #165b47; border-color: #a9cec1; background: #e8f3ed; }
 .mensagem--error, .mensagem--warning { color: #7d2b21; border-color: #dfaaa0; background: #fff1ed; }
 .aviso-autenticacao { border-color: #d9b78f; border-inline-start-color: var(--cor-primaria); border-radius: .7rem; background: #f5eee4; }
@@ -359,6 +365,9 @@ html[data-tema="escuro"] .erro-conversor, html[data-tema="escuro"] .erro-campo-c
 
 @keyframes chegar { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes surgir { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes girar { to { transform: rotate(360deg); } }
+@keyframes confirmar-arquivo { from { transform: translateY(3px); opacity: .65; } to { transform: translateY(0); opacity: 1; } }
+@keyframes aviso-erro { 0%, 100% { transform: translateX(0); } 35% { transform: translateX(-3px); } 70% { transform: translateX(3px); } }
 
 @media (max-width: 72rem) {
     .inicio__grade-recursos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
