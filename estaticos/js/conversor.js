@@ -2,39 +2,15 @@
 (() => {
     const formulario = document.getElementById("formulario-conversao");
     const campoTipo = formulario?.querySelector("select[name='tipo_conversao']");
-    const campoModoPdfWord = formulario?.querySelector("select[name='modo_pdf_word']");
     const opcoesPdfWord = document.getElementById("campo-modo-pdf-word");
     const campoArquivo = formulario?.querySelector("input[name='arquivo']");
     const resumoArquivo = document.getElementById("resumo-arquivo");
     const ajudaArquivo = document.getElementById("ajuda-arquivo");
     const erroNavegador = document.getElementById("erro-validacao-navegador");
-    const estadoProcessamento = document.getElementById("estado-processamento");
 
     const buscaFerramentas = document.getElementById("busca-ferramentas");
     const resultadoBuscaFerramentas = document.getElementById("resultado-busca-ferramentas");
     const filtrosFerramentas = [...document.querySelectorAll("[data-filtro-ferramentas]")];
-    const linksAutenticacao = formulario?.querySelectorAll("[data-url-autenticacao]") || [];
-
-    function atualizarDestinoDepoisDoLogin() {
-        if (!formulario || !campoTipo || linksAutenticacao.length === 0) return;
-
-        const destino = new URL(formulario.action, window.location.origin);
-        if (campoTipo.value) {
-            destino.searchParams.set("tipo_conversao", campoTipo.value);
-            destino.searchParams.set("retomar", "1");
-            if (campoTipo.value === "pdf_para_word" && campoModoPdfWord?.value) {
-                destino.searchParams.set("modo_pdf_word", campoModoPdfWord.value);
-            }
-        }
-
-        for (const link of linksAutenticacao) {
-            const urlAutenticacao = new URL(link.dataset.urlAutenticacao, window.location.origin);
-            urlAutenticacao.searchParams.set("next", `${destino.pathname}${destino.search}`);
-            link.href = urlAutenticacao.href;
-        }
-    }
-
-    atualizarDestinoDepoisDoLogin();
 
     if (buscaFerramentas && resultadoBuscaFerramentas) {
         const cartoesFerramentas = [...document.querySelectorAll(".inicio__recurso")];
@@ -89,7 +65,6 @@
     if (
         !formulario ||
         !campoTipo ||
-        !campoModoPdfWord ||
         !opcoesPdfWord ||
         !campoArquivo ||
         !resumoArquivo ||
@@ -285,15 +260,12 @@
 
     campoTipo.addEventListener("change", () => {
         atualizarFormatoAceito();
-        atualizarDestinoDepoisDoLogin();
         if (campoArquivo.files?.[0]) {
             validarEExibirErro();
         } else {
             limparErroNavegador();
         }
     });
-
-    campoModoPdfWord.addEventListener("change", atualizarDestinoDepoisDoLogin);
 
     formulario.addEventListener("submit", (evento) => {
         if (!validarEExibirErro()) {
@@ -304,14 +276,7 @@
             return;
         }
 
-        // O servidor valida o arquivo e retorna o resultado como download direto.
-        if (estadoProcessamento) {
-            estadoProcessamento.textContent =
-                "Arquivo enviado. O download começará quando a conversão terminar.";
-            estadoProcessamento.hidden = false;
-        }
     });
 
     atualizarFormatoAceito();
-    atualizarDestinoDepoisDoLogin();
 })();
