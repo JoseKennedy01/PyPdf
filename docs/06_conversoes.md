@@ -28,8 +28,8 @@ As conversões e o editor estão integrados ao front-end e ao back-end do projet
 | PDF → JPG | PDF sem senha até 15 MB e 15 páginas; uma imagem por página | JPG direto para uma página; ZIP para várias | pypdfium2 + Pillow, 150 DPI, qualidade JPG 90, máximo de 25 milhões de pixels por página |
 | PNG → PDF | Um PNG até 15 MB e 25 milhões de pixels; PDF de uma página | Pillow grava imagem RGB em PDF | Pillow |
 | JPG → PDF | Um JPG até 15 MB e 25 milhões de pixels; PDF de uma página | Pillow grava imagem RGB em PDF | Pillow |
-| Proteger PDF | Um PDF sem senha até 15 MB e 15 páginas; senha com 8 a 128 caracteres | Gera cópia criptografada AES-256; perder a senha pode impedir acesso | pypdf 7.2.0 + cryptography já fixado no ambiente |
-| Organizar páginas | Juntar até 10 PDFs (cada um até 15 MB), dividir, extrair/excluir/reordenar páginas | Mantém as páginas existentes; divisão gera um ZIP com um PDF por página; operações com uma entrada usam seleção como `1,3-5`; máximo combinado de 30 MB e 15 páginas | pypdf 7.2.0 |
+| Proteger PDF | Um PDF sem senha até 15 MB e 15 páginas; senha com 8 a 128 caracteres | Gera cópia criptografada AES-256; perder a senha pode impedir acesso | pypdf 7.3.1 + cryptography já fixado no ambiente |
+| Organizar páginas | Juntar até 10 PDFs (cada um até 15 MB), dividir, extrair/excluir/reordenar páginas | Mantém as páginas existentes; divisão gera um ZIP com um PDF por página; operações com uma entrada usam seleção como `1,3-5`; máximo combinado de 30 MB e 15 páginas | pypdf 7.3.1 |
 | PDF → DOCX | PDF; página como imagem ou texto editável | Modo visual renderiza uma imagem de alta resolução por página; modo texto extrai texto selecionável com layout aproximado | pypdfium2 + python-docx; pdfplumber para modo editável |
 | DOCX → PDF | DOCX para PDF | Oxi converte em modo estrito; conteúdo não suportado interrompe o fluxo em vez de gerar arquivo parcial. Fontes alternativas podem mudar os desenhos dos glifos | Pacote Python `oxidocs` (núcleo Oxi MPL-2.0, em beta) |
 | PDF → XLSX (futuro) | PDF com tabelas para planilha | Scans exigem OCR; conferir células | Camelot + openpyxl; pdfplumber alternativa |
@@ -43,6 +43,7 @@ As conversões e o editor estão integrados ao front-end e ao back-end do projet
 - PDF de uma página retorna a imagem escolhida diretamente; PDF com várias páginas retorna ZIP.
 - PNG/JPG gera PDF de uma página no MVP.
 - ZIP tem nomes neutros controlados pela aplicação, sem pastas enviadas pelo usuário.
+- Resultados PNG, JPG, PDF e DOCX respeitam o teto configurado de 200 MiB; ZIPs são verificados pelo tamanho compactado produzido.
 - Arquivo inválido ou resultado parcial nunca é apresentado como sucesso.
 - PDFs protegidos de entrada são recusados nas conversões e na ferramenta de proteção; a operação dedicada aceita PDFs sem senha e aplica AES-256.
 - Operações de páginas não rasterizam o conteúdo e não alteram os arquivos de entrada.
@@ -51,7 +52,7 @@ As conversões e o editor estão integrados ao front-end e ao back-end do projet
 
 PDF → PNG/JPG é renderização, não extração de texto. DPI alto melhora definição, mas aumenta CPU, memória e saída. O protótipo usa 150 DPI e 15 páginas; JPG usa qualidade 90. Esses valores devem ser medidos com amostras e ajustados antes de aprovação pública.
 
-PDF → Word/Excel varia com o documento. PDFs com texto selecionável são necessários para a extração atual; scans exigem OCR. Não prometer layout idêntico; validar com amostras e permitir revisão manual.
+PDF → Word/Excel varia com o documento. PDFs com texto selecionável são necessários para a extração atual; scans exigem OCR. O modo de texto do PDF → DOCX gera parágrafos a partir das linhas extraídas e mantém quebras entre páginas; páginas sem texto não geram parágrafos. Caracteres dependem do mapeamento de fontes presente no PDF. Não prometer OCR, layout idêntico ou reconstrução perfeita; validar com amostras e permitir revisão manual.
 
 O editor DOCX carrega parágrafos, títulos e texto de tabelas para uma área editável no navegador. Negrito, itálico, sublinhado, títulos e listas podem ser exportados. Imagens, comentários, colunas e formatação avançada do arquivo de origem não são preservados. O documento não fica salvo na conta; não há colaboração em tempo real.
 

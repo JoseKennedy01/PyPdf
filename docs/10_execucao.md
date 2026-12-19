@@ -36,17 +36,21 @@ O Django solicitará e-mail, nome e senha. A administração fica em `/admin/`.
 .\.venv\Scripts\python.exe manage.py test contas conversoes
 ```
 
-O código atual inclui início e conversor públicos, autenticação para o editor, seis conversões, operações públicas para organizar e proteger PDFs e editor DOCX básico. GET e POST das ferramentas públicas usam CSRF e validação de arquivos. Os resultados são retornados como download direto. Isso descreve o checkout local e não confirma o estado de outras branches ou da `main`.
+O código inclui páginas públicas de início e ferramentas, seis conversões, operações para organizar e proteger PDFs, além do editor DOCX básico. Os POSTs que processam arquivos exigem login e CSRF; o editor também requer autenticação. Os resultados são retornados como download direto. Isso descreve este checkout e não confirma o estado de outras branches ou da `main`.
 
 ## Limites iniciais do MVP
 
 - Tamanho máximo por arquivo: 15 MiB (15 × 1024 × 1024 bytes).
+- Tamanho máximo combinado na organização de PDFs: 30 MiB.
+- DOCX de entrada: até 100 MiB descompactados e 5.000 componentes ZIP.
+- Editor DOCX: até 5.000 blocos no documento exportado.
+- Tamanho máximo configurado para arquivos de saída: 200 MiB.
 - PDF → PNG: no máximo 15 páginas.
 - Renderização: 150 DPI, com máximo de 25 milhões de pixels por página.
 - PDF protegido por senha: rejeitado.
 - Arquivos de entrada não são guardados como mídia pública; o resultado é entregue como download temporário.
 
-Os limites de páginas e pixels são configurações de protótipo, não uma garantia de capacidade de produção. Devem ser reavaliados com medições e hospedagem definidas.
+Os limites acima são configurações de protótipo, não uma garantia de capacidade de produção. O proxy/servidor ainda precisa limitar o corpo total da requisição (incluindo cabeçalhos multipart); controle de concorrência, rate limit distribuído, timeout isolado para PDFium/pypdf e limpeza após encerramento abrupto dependem da infraestrutura escolhida. Devem ser reavaliados com medições e hospedagem definidas.
 
 ## Configuração por ambiente
 

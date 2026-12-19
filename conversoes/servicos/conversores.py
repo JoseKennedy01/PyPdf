@@ -40,10 +40,12 @@ def converter_pdf_para_png(arquivo):
             if total_paginas == 1:
                 saida = SpooledTemporaryFile(max_size=8 * 1024 * 1024, mode='w+b')
                 _renderizar_pagina(documento, 0, saida)
+                _validar_tamanho_saida(saida)
                 saida.seek(0)
                 return saida, 'pagina.png', 'image/png'
 
             saida = SpooledTemporaryFile(max_size=8 * 1024 * 1024, mode='w+b')
+            tamanho_maximo = settings.LIMITE_BYTES_RESULTADO
             with zipfile.ZipFile(saida, mode='w', compression=zipfile.ZIP_DEFLATED) as arquivo_zip:
                 for indice in range(total_paginas):
                     imagem = _renderizar_pagina(documento, indice)
@@ -51,9 +53,11 @@ def converter_pdf_para_png(arquivo):
                     try:
                         imagem.save(buffer_imagem, format='PNG')
                         arquivo_zip.writestr(f'pagina_{indice + 1:02}.png', buffer_imagem.getvalue())
+                        if saida.tell() > tamanho_maximo:
+                            raise ErroArquivo('O resultado ficou grande demais para baixar. Tente um PDF menor.')
                     finally:
                         imagem.close()
-            saida.seek(0)
+            _validar_tamanho_saida(saida)
             return saida, 'paginas.zip', 'application/zip'
     except ErroArquivo:
         if saida is not None:
@@ -101,7 +105,7 @@ def converter_pdf_para_jpg(arquivo):
                 return saida, 'pagina.jpg', 'image/jpeg'
 
             saida = SpooledTemporaryFile(max_size=8 * 1024 * 1024, mode='w+b')
-            tamanho_maximo = getattr(settings, 'LIMITE_BYTES_RESULTADO', 200 * 1024 * 1024)
+            tamanho_maximo = settings.LIMITE_BYTES_RESULTADO
             with zipfile.ZipFile(saida, mode='w', compression=zipfile.ZIP_DEFLATED) as arquivo_zip:
                 for indice in range(total_paginas):
                     imagem = _renderizar_pagina(documento, indice)
@@ -110,9 +114,9 @@ def converter_pdf_para_jpg(arquivo):
                         imagem_rgb = imagem.convert('RGB')
                         imagem_rgb.save(buffer_imagem, format='JPEG', quality=90, optimize=True)
                         imagem_rgb.close()
-                        if saida.tell() + buffer_imagem.tell() > tamanho_maximo:
-                            raise ErroArquivo('O resultado ficou grande demais para baixar. Tente um PDF menor.')
                         arquivo_zip.writestr(f'pagina_{indice + 1:02}.jpg', buffer_imagem.getvalue())
+                        if saida.tell() > tamanho_maximo:
+                            raise ErroArquivo('O resultado ficou grande demais para baixar. Tente um PDF menor.')
                     finally:
                         imagem.close()
             _validar_tamanho_saida(saida)
@@ -173,6 +177,7 @@ def converter_png_para_pdf(arquivo):
         saida = SpooledTemporaryFile(max_size=8 * 1024 * 1024, mode='w+b')
         try:
             imagem.save(saida, format='PDF', resolution=settings.RESOLUCAO_PDF_PNG)
+            _validar_tamanho_saida(saida)
         except Exception:
             saida.close()
             raise
@@ -216,7 +221,7 @@ def converter_jpg_para_pdf(arquivo):
 
 def _validar_tamanho_saida(saida):
     saida.seek(0, 2)
-    if saida.tell() > getattr(settings, 'LIMITE_BYTES_RESULTADO', 200 * 1024 * 1024):
+    if saida.tell() > settings.LIMITE_BYTES_RESULTADO:
         raise ErroArquivo('O resultado ficou grande demais para baixar. Tente um arquivo menor.')
     saida.seek(0)
 
@@ -290,7 +295,7 @@ def _converter_pdf_para_word_visual(arquivo):
                 buffer_imagem.close()
         documento.save(saida)
         saida.seek(0, 2)
-        if saida.tell() > getattr(settings, 'LIMITE_BYTES_RESULTADO', 200 * 1024 * 1024):
+        if saida.tell() > settings.LIMITE_BYTES_RESULTADO:
             raise ErroArquivo('O DOCX resultante ficou grande demais para baixar. Tente um PDF menor.')
         saida.seek(0)
         return saida, 'documento.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
@@ -344,6 +349,7 @@ def _converter_pdf_para_word_texto(arquivo):
         if not texto_encontrado:
             raise ErroArquivo('Este PDF não tem texto selecionável. PDFs escaneados precisam de OCR, que ainda não está disponível.')
         documento.save(saida)
+        _validar_tamanho_saida(saida)
         saida.seek(0)
         return saida, 'documento.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
     except ErroArquivo:
@@ -371,7 +377,7 @@ def converter_word_para_pdf(arquivo):
                     str(origem),
                     str(destino),
                     strict=True,
-                    timeout=getattr(settings, 'OXIDOCS_TIMEOUT', 120),
+                    timeout=settings.OXIDOCS_TIMEOUT,
                 )
             except oxidocs.UnsupportedContent as erro:
                 elementos = ', '.join(erro.kinds)
@@ -381,7 +387,7 @@ def converter_word_para_pdf(arquivo):
                 ) from erro
             except oxidocs.ConversionError as erro:
                 raise ErroArquivo('Não foi possível renderizar este documento Word.') from erro
-            if destino.stat().st_size > getattr(settings, 'LIMITE_BYTES_RESULTADO', 200 * 1024 * 1024):
+            if destino.stat().st_size > settings.LIMITE_BYTES_RESULTADO:
                 raise ErroArquivo('O PDF resultante ficou grande demais para baixar. Tente um documento menor.')
             with destino.open('rb') as pdf_convertido:
                 if pdf_convertido.read(5) != b'%PDF-':

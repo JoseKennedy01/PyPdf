@@ -2,7 +2,7 @@
 
 ## Objetivo e situação
 
-Esta arquitetura foi aprovada por Kennedy e Thiago e orienta o monólito Django atual. A interface e o acesso público ao conversor já estão integrados à `main`; este documento descreve o estado observado em 06/12/2026.
+Esta arquitetura foi aprovada por Kennedy e Thiago e orienta o monólito Django atual. As páginas de ferramentas são públicas, enquanto os envios que processam arquivos exigem autenticação; este documento descreve o estado observado em 09/12/2026.
 
 ## Recomendação
 
@@ -26,8 +26,8 @@ A lógica de processamento deve ficar em serviços separados das views. Assim, u
 
 ## Fluxo recomendado
 
-1. Visitante abre o conversor, seleciona o tipo e o arquivo.
-2. Django exige CSRF no POST, mas não exige uma sessão para conversões gratuitas.
+1. Visitante abre a página pública do conversor e escolhe uma ferramenta.
+2. Para enviar arquivo, Django exige sessão autenticada e CSRF; após login, retorna ao destino local seguro.
 3. Validador verifica tamanho, extensão, assinatura real e possibilidade de abrir o documento.
 4. Serviço converte usando saídas temporárias que não são servidas como mídia pública.
 5. A aplicação retorna o resultado como download direto; não mantém histórico do arquivo.

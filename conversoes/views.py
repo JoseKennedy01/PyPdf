@@ -1,8 +1,11 @@
 import json
 
+from django.conf import settings
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.views import redirect_to_login
 from django.http import FileResponse, JsonResponse
 from django.shortcuts import render
+from django.urls import reverse
 
 from .constantes import TIPOS_CONVERSAO_PERMITIDOS
 from .excecoes import ErroArquivo
@@ -22,11 +25,21 @@ from .validadores import validar_arquivo
 from .servicos.organizacao_pdf import processar_arquivos_pdf, proteger_pdf_com_senha
 
 
+def _exigir_login_no_post(request, destino):
+    """Mantém a página pública, mas exige sessão para enviar arquivos."""
+    if request.method == 'POST' and not request.user.is_authenticated:
+        return redirect_to_login(destino, login_url=None)
+    return None
+
+
 def pagina_inicial(request):
     return render(request, 'inicio.html')
 
 
 def conversor(request):
+    resposta_login = _exigir_login_no_post(request, reverse('conversoes:conversor'))
+    if resposta_login:
+        return resposta_login
     tipo_retomada = request.GET.get('tipo_conversao')
     retomar = request.GET.get('retomar') == '1'
     tipo_inicial = tipo_retomada if retomar and tipo_retomada in TIPOS_CONVERSAO_PERMITIDOS else None
@@ -65,6 +78,9 @@ def conversor(request):
 
 
 def organizar_pdf(request):
+    resposta_login = _exigir_login_no_post(request, reverse('conversoes:organizar_pdf'))
+    if resposta_login:
+        return resposta_login
     arquivos = request.FILES.getlist('arquivos')
     formulario = FormularioOrganizacaoPDF(request.POST or None, arquivos=arquivos)
     if request.method == 'POST' and formulario.is_valid():
@@ -82,6 +98,9 @@ def organizar_pdf(request):
 
 
 def proteger_pdf(request):
+    resposta_login = _exigir_login_no_post(request, reverse('conversoes:proteger_pdf'))
+    if resposta_login:
+        return resposta_login
     formulario = FormularioProtecaoPDF(request.POST or None, request.FILES or None)
     if request.method == 'POST' and formulario.is_valid():
         try:
@@ -132,7 +151,7 @@ def exportar_word_editado(request):
     try:
         dados = json.loads(request.body)
         blocos = dados.get('blocos', [])
-        if not isinstance(blocos, list) or len(blocos) > 5000:
+        if not isinstance(blocos, list) or len(blocos) > settings.LIMITE_BLOCOS_EDITOR_DOCX:
             return JsonResponse({'erro': 'O documento tem blocos demais para exportar.'}, status=400)
         blocos_validos = []
         for bloco in blocos:

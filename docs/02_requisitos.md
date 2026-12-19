@@ -14,9 +14,9 @@ No MVP, o cadastro solicita nome, e-mail e senha. Login é por e-mail e senha. C
 
 A aplicação deverá permitir que uma pessoa cadastrada entre na própria conta usando e-mail e senha para acessar as funcionalidades do MVP.
 
-### RF-03 — Acesso público a conversões gratuitas
+### RF-03 — Autenticação para processar arquivos
 
-A página inicial, o GET `/conversor/` e o POST de conversão estarão disponíveis a visitantes. O servidor deverá validar arquivos e aplicar limites independentemente da sessão. O editor DOCX continuará exigindo autenticação.
+A página inicial e o GET `/conversor/` estarão disponíveis a visitantes. POSTs de conversão, organização e proteção de PDF deverão exigir autenticação e manter CSRF. Após login, o usuário deverá retornar com segurança à ferramenta escolhida.
 
 ### RF-04 — Converter PDF para PNG ou JPG
 
@@ -100,6 +100,7 @@ As bibliotecas escolhidas deverão funcionar com Python e Django no ambiente pla
 | Situação | Comportamento esperado |
 |---|---|
 | Visitante abre `/conversor/` | Exibir a interface pública |
+| Visitante envia arquivo para processamento | Redirecionar ao login e retornar à ferramenta após autenticação |
 | Visitante envia uma conversão válida | Processar e devolver o arquivo sem exigir login |
 | Arquivo acima de 15 MB | Recusar e informar o limite |
 | Arquivo vazio | Recusar e informar que não há conteúdo para converter |
@@ -117,7 +118,7 @@ As bibliotecas escolhidas deverão funcionar com Python e Django no ambiente pla
 O MVP será considerado funcional quando os testes confirmarem que:
 
 1. Uma pessoa pode se cadastrar com nome, e-mail e senha e entrar na própria conta usando e-mail e senha.
-2. Visitantes abrem o conversor e concluem uma conversão válida sem login.
+2. Visitantes abrem as páginas das ferramentas, mas precisam entrar para processar arquivos.
 3. Um PDF válido dentro do limite produz uma imagem PNG ou JPG por página, conforme a opção escolhida.
 4. PDFs com várias páginas retornam ZIP contendo as imagens do formato selecionado.
 5. Um PDF de uma página retorna PNG ou JPG diretamente.
@@ -134,7 +135,7 @@ O MVP será considerado funcional quando os testes confirmarem que:
 
 ## 7. Relação com testes futuros
 
-Cada requisito funcional deverá ter testes que verifiquem seu caminho válido e seus casos de erro. Os testes atuais cobrem cadastro/login/logout, acesso público, CSRF, validações, conversões PNG/JPG/PDF e ZIP multipágina. Cobertura de limite real de 15 MB, arquivos corrompidos, PDFs protegidos e conversões DOCX/editor continua pendente.
+Cada requisito funcional deverá ter testes que verifiquem seu caminho válido e seus casos de erro. Os testes devem cobrir páginas públicas, bloqueio de POST anônimo, CSRF, validações, conversões e operações PDF autenticadas. Cobertura de limite real de 15 MiB, arquivos corrompidos, PDFs protegidos e conversões DOCX/editor permanece parcial ou pendente.
 
 O estado atualizado dos testes está registrado em [estratégia de testes](09_testes.md).
 

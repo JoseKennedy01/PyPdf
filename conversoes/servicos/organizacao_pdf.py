@@ -34,7 +34,7 @@ def processar_arquivos_pdf(operacao, arquivos, selecao_paginas=''):
     if operacao != 'juntar' and len(arquivos) != 1:
         raise ErroArquivo('Esta operação aceita um PDF por vez.')
 
-    limite_total = getattr(settings, 'LIMITE_TOTAL_BYTES_PDF', 30 * 1024 * 1024)
+    limite_total = settings.LIMITE_TOTAL_BYTES_PDF
     if sum(arquivo.size for arquivo in arquivos) > limite_total:
         raise ErroArquivo('O tamanho total dos PDFs ultrapassa 30 MB.')
 
@@ -101,7 +101,7 @@ def processar_arquivos_pdf(operacao, arquivos, selecao_paginas=''):
         try:
             escritor.write(saida)
             saida.seek(0, 2)
-            limite_saida = getattr(settings, 'LIMITE_BYTES_RESULTADO', 200 * 1024 * 1024)
+            limite_saida = settings.LIMITE_BYTES_RESULTADO
             if saida.tell() > limite_saida:
                 raise ErroArquivo('O resultado ficou grande demais para baixar.')
             saida.seek(0)
@@ -119,7 +119,7 @@ def processar_arquivos_pdf(operacao, arquivos, selecao_paginas=''):
 
 def _dividir_em_arquivos(leitor):
     saida = SpooledTemporaryFile(max_size=8 * 1024 * 1024, mode='w+b')
-    limite_saida = getattr(settings, 'LIMITE_BYTES_RESULTADO', 200 * 1024 * 1024)
+    limite_saida = settings.LIMITE_BYTES_RESULTADO
     try:
         with zipfile.ZipFile(saida, mode='w', compression=zipfile.ZIP_DEFLATED) as pacote:
             for indice, pagina in enumerate(leitor.pages, start=1):
@@ -127,9 +127,9 @@ def _dividir_em_arquivos(leitor):
                 escritor_pagina.add_page(pagina)
                 pdf_individual = BytesIO()
                 escritor_pagina.write(pdf_individual)
-                if saida.tell() + pdf_individual.tell() > limite_saida:
-                    raise ErroArquivo('O resultado ficou grande demais para baixar.')
                 pacote.writestr(f'pagina_{indice:02}.pdf', pdf_individual.getvalue())
+                if saida.tell() > limite_saida:
+                    raise ErroArquivo('O resultado ficou grande demais para baixar.')
         saida.seek(0, 2)
         if saida.tell() > limite_saida:
             raise ErroArquivo('O resultado ficou grande demais para baixar.')
@@ -166,7 +166,7 @@ def proteger_pdf_com_senha(arquivo, senha):
         try:
             escritor.write(saida)
             saida.seek(0, 2)
-            if saida.tell() > getattr(settings, 'LIMITE_BYTES_RESULTADO', 200 * 1024 * 1024):
+            if saida.tell() > settings.LIMITE_BYTES_RESULTADO:
                 raise ErroArquivo('O PDF protegido ficou grande demais para baixar.')
             saida.seek(0)
             return saida, 'documento-protegido.pdf', 'application/pdf'

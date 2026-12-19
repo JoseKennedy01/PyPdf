@@ -8,7 +8,7 @@ O desenvolvimento será feito com Python e Django no back-end e HTML, CSS e Java
 
 A aplicação é destinada a pessoas que precisam converter documentos, como estudantes e usuários domésticos ou profissionais.
 
-Visitantes podem conhecer e usar as conversões gratuitas sem cadastro. O editor DOCX exige login. Não há histórico de arquivos no MVP.
+Visitantes podem conhecer as ferramentas; para processar arquivos, precisam criar conta e entrar. O processamento permanece gratuito. Não há histórico de arquivos no MVP.
 
 No MVP, o cadastro solicita nome, e-mail e senha. O login utiliza e-mail e senha. A confirmação de e-mail e a recuperação de senha ainda serão avaliadas para versões futuras.
 
@@ -25,7 +25,7 @@ No MVP, o cadastro solicita nome, e-mail e senha. O login utiliza e-mail e senha
 O MVP implementado inclui:
 
 - Cadastro e login para acessar o editor DOCX.
-- Página inicial, conversor e envio de conversões acessíveis a visitantes; CSRF continua obrigatório.
+- Página inicial e páginas das ferramentas acessíveis a visitantes; POSTs que processam arquivos exigem autenticação e CSRF.
 - PDF → PNG/JPG e PNG/JPG → PDF.
 - PDF → DOCX em modo visual ou extração de texto aproximada.
 - DOCX → PDF com recusa de elementos não suportados.
@@ -70,4 +70,4 @@ PDF para Word é uma conversão de melhor esforço. O modo visual mantém a apar
 
 ## 8. Estado do produto
 
-O projeto implementa cadastro/login, conversões públicas PDF ↔ PNG/JPG e PDF ↔ DOCX, organização de páginas PDF e proteção com senha de abertura, além de edição básica de DOCX protegida por conta. O editor não preserva imagens nem formatação avançada. O MVP não possui histórico, OCR, conversão para Excel/PowerPoint, compressão, edição ou assinatura de PDF. A preparação para produção permanece pendente.
+O projeto implementa cadastro/login, conversões gratuitas PDF ↔ PNG/JPG e PDF ↔ DOCX, organização de páginas PDF e proteção com senha de abertura; o processamento dessas ferramentas exige login. Também oferece edição básica de DOCX protegida por conta. O editor não preserva imagens nem formatação avançada. O MVP não possui histórico, OCR, conversão para Excel/PowerPoint, compressão, edição ou assinatura de PDF. A preparação para produção permanece pendente.
