@@ -20,7 +20,7 @@
         <header class="conversor__cabecalho">
             <p class="conversor__etiqueta">Organização de páginas</p>
             <h1 id="titulo-organizar-pdf">Organizar PDF</h1>
-            <p>Junte documentos, divida páginas, extraia, exclua ou reorganize. Você pode consultar as opções sem entrar; para enviar arquivos e processá-los, é necessário autenticar-se.</p>
+            <p>Junte documentos, divida páginas, extraia, exclua ou reorganize. Explore as opções e entre para processar.</p>
         </header>
 
         {% if formulario.non_field_errors %}
@@ -30,7 +30,7 @@
             </div>
         {% endif %}
 
-        <form class="formulario-conversor" method="post" action="{% url 'conversoes:organizar_pdf' %}" enctype="multipart/form-data">
+        <form class="formulario-conversor" method="post" action="{% url 'conversoes:organizar_pdf' %}" enctype="multipart/form-data" {% if not user.is_authenticated %}data-login-url="{% url 'contas:entrar' %}"{% endif %}>
             {% csrf_token %}
             <div class="campo-conversor">
                 <label for="id_operacao">Operação</label>
@@ -59,14 +59,11 @@
             <p class="nota-validacao">O resultado é enviado diretamente para download. O limite combinado é de 30 MB e 15 páginas.</p>
             {% if user.is_authenticated %}
                 <button class="botao-conversor" type="submit">Processar PDF</button>
-                <p class="estado-processamento" id="estado-organizar" role="status" aria-live="polite" hidden>Processando seus PDFs. Aguarde o download.</p>
+                <p class="estado-processamento" id="estado-organizar" role="status" aria-live="polite" hidden></p>
             {% else %}
-                <div class="aviso-retorno-conversor" role="note">
-                    <p>Para processar os PDFs, entre ou crie uma conta. A operação selecionada será lembrada, mas os arquivos não são mantidos durante o login; selecione-os novamente ao voltar.</p>
-                    <div class="acoes-autenticacao-conversor">
-                        <a class="botao-conversor link-autenticacao-conversor" href="{% url 'contas:entrar' %}?next={% url 'conversoes:organizar_pdf' %}" data-url-autenticacao="{% url 'contas:entrar' %}">Entrar para organizar</a>
-                        <a class="link-cadastro-conversor" href="{% url 'contas:cadastro' %}?next={% url 'conversoes:organizar_pdf' %}" data-url-autenticacao="{% url 'contas:cadastro' %}">Criar conta</a>
-                    </div>
+                <div class="ferramenta-bloqueada" role="group" aria-label="Login obrigatório para organizar PDFs">
+                    <a class="botao-conversor ferramenta-bloqueada__botao" href="{% url 'contas:entrar' %}" data-acao-login>Entrar para organizar <span class="selo-acesso">LOGIN</span></a>
+                    <p>A operação escolhida será lembrada. Selecione os PDFs novamente após entrar.</p>
                 </div>
             {% endif %}
         </form>
@@ -79,4 +76,5 @@
 
 {% block scripts %}
     <script src="{% static 'js/organizar-pdf.js' %}" defer></script>
+    {% if user.is_authenticated %}<script src="{% static 'js/baixar-arquivo.js' %}" defer></script>{% else %}<script src="{% static 'js/autenticacao-ferramentas.js' %}" defer></script>{% endif %}
 {% endblock %}

@@ -11,10 +11,10 @@ Nomes próprios do projeto serão em português quando possível, como estilos/p
 - Início com operações implementadas e explicação dos limites.
 - Cadastro com nome, e-mail e senha.
 - Login e logout.
-- Conversor público com PDF → PNG/JPG, PNG/JPG → PDF, PDF → Word e Word → PDF; conversões gratuitas sem cadastro.
+- Conversor visível a visitantes com PDF → PNG/JPG, PNG/JPG → PDF, PDF → Word e Word → PDF; execução exige login.
 - Editor de DOCX para texto, títulos, listas e tabelas convertidas em texto.
-- Página pública para juntar PDFs e extrair, excluir ou reordenar páginas.
-- Página pública para proteger PDF com senha de abertura.
+- Página de organização visível a visitantes para juntar PDFs e extrair, excluir ou reordenar páginas; execução exige login.
+- Página de proteção visível a visitantes para proteger PDF com senha de abertura; execução exige login.
 - Mensagem de estado; a conversão retorna um download direto, sem página de resultado ou link intermediário.
 - Mensagens para formato, limite, senha e falha.
 
@@ -26,17 +26,20 @@ O editor DOCX não preserva imagens, comentários, colunas ou formatação avan�
 
 ## Experiência de envio
 
-- Mostrar formatos aceitos e limite de 15 MB perto do campo. O limite de 15 páginas é validado no servidor, mas ainda não é exibido junto ao campo.
+- Mostrar formatos aceitos, limite de 15 MB e limite de 15 páginas para PDFs perto do campo.
 - Uma operação por envio no MVP.
 - Permitir trocar o arquivo antes de enviar.
 - Validações no navegador servem para conveniência; o servidor sempre valida.
 - Informar que PDF multipágina retorna ZIP.
 - Não exibir documento de upload por URL pública.
-- Indicador de progresso pode ser adicionado após o fluxo básico.
+- O envio assíncrono mostra estado de processamento, sucesso ou erro; não informa percentual porque o servidor não fornece progresso medido.
+- O envio desativa o botão para evitar duplicidade, baixa o arquivo de resposta e reabilita o formulário em sucesso ou erro.
+- Visitantes conseguem explorar as ferramentas e preparar opções. A interface encaminha para login ao iniciar uma ação protegida; tipo de conversão e modo são levados ao retorno quando suportados. Navegadores não permitem preservar uploads e senhas durante a autenticação, então eles precisam ser selecionados novamente.
+- Os formulários e CTAs front-end orientam o fluxo de login; o back-end atual ainda aceita solicitações anônimas diretamente em conversão, organização e proteção. A exigência de autenticação também no servidor depende de alteração back-end.
 
 ## Acessibilidade
 
-Associar rótulos aos campos, suportar teclado, ligar erros aos campos e não usar só cor para indicar resultado. Planejar layout responsivo. Não declarar conformidade com padrão sem auditoria.
+Associar rótulos aos campos, suportar teclado, ligar erros aos campos e não usar só cor para indicar resultado. Respeitar `prefers-reduced-motion` e usar estados anunciados por leitores de tela. As páginas foram planejadas para layout responsivo. Não declarar conformidade com padrão sem auditoria.
 
 ## Diretórios
 
